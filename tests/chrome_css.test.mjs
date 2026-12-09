@@ -102,6 +102,8 @@ test("an alternative option only applies while the one it gives way to is off", 
   );
   for (const [first, ...others] of Z.EXCLUSIVE_OPTIONS) {
     for (const pref of others) {
+      // Browser settings are handled by the script, not CSS.
+      if (pref === "uc.fixcontext.zensettingsintab") continue;
       const media = code.match(
         new RegExp(
           `@media -moz-pref\\("${pref.replaceAll(".", "\\.")}"\\)[^{]*\\{`,

@@ -492,6 +492,14 @@ test("alternative options: the first of a group that's on wins", () => {
     ),
     ["uc.fixcontext.restoreicons"],
   );
+  assert.deepEqual(
+    plain(
+      Z.conflictingOptions(
+        on("uc.fixcontext.settingsintab", "uc.fixcontext.zensettingsintab"),
+      ),
+    ),
+    ["uc.fixcontext.zensettingsintab"],
+  );
   for (const group of Z.EXCLUSIVE_OPTIONS) {
     for (const pref of group) {
       // One that's on by default would switch the others off on its own.

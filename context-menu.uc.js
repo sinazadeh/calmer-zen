@@ -1196,6 +1196,82 @@
 
   /* ---------- opening the settings ---------- */
 
+  function hookZenSettings() {
+    if (!("ZenSettings" in window)) {
+      return;
+    }
+    const settings = window.ZenSettings;
+    if (typeof settings?.open !== "function" || !settings.windowURL) {
+      return;
+    }
+    // ZenSettings is shared by all browser windows, including settings tabs.
+    const key = Symbol.for("zen-calmer-context-menu.settings-hook");
+    let hook = settings[key];
+    if (!hook) {
+      const original = settings.open;
+      hook = { original, windows: new Map() };
+      hook.open = function (pane) {
+        const top = Services.wm.getMostRecentWindow("navigator:browser");
+        const open = hook.windows.get(top);
+        if (open && isOn("uc.fixcontext.zensettingsintab")) {
+          return open(pane);
+        }
+        return original.apply(this, arguments);
+      };
+      settings[key] = hook;
+      settings.open = hook.open;
+    }
+
+    const pending = new Map();
+    function open(pane) {
+      const url = settings.windowURL;
+      const tab =
+        gBrowser.tabs.find(
+          (item) => item.linkedBrowser.currentURI.spec.split("#")[0] === url,
+        ) ?? gBrowser.addTrustedTab(url);
+      gBrowser.selectedTab = tab;
+      const browser = tab.linkedBrowser;
+      if (pane) {
+        const showPane = () =>
+          browser.contentWindow?.gZenSettingsWindow?.showPane(pane);
+        if (browser.contentWindow?.gZenSettingsWindow) {
+          showPane();
+        } else {
+          const previous = pending.get(browser);
+          if (previous) browser.removeEventListener("load", previous, true);
+          const onLoad = (event) => {
+            if (event.target !== browser.contentDocument) return;
+            browser.removeEventListener("load", onLoad, true);
+            pending.delete(browser);
+            if (!unloaded && browser.currentURI.spec.split("#")[0] === url) {
+              showPane();
+            }
+          };
+          pending.set(browser, onLoad);
+          browser.addEventListener("load", onLoad, true);
+        }
+      }
+      return browser.contentWindow;
+    }
+    hook.windows.set(window, open);
+    function removeHook() {
+      for (const [browser, listener] of pending) {
+        browser.removeEventListener("load", listener, true);
+      }
+      pending.clear();
+      hook.windows.delete(window);
+      if (!hook.windows.size) {
+        if (settings.open === hook.open) settings.open = hook.original;
+        if (settings[key] === hook) delete settings[key];
+      }
+    }
+    window.addEventListener("unload", removeHook, { once: true });
+    cleanups.push(() => {
+      window.removeEventListener("unload", removeHook);
+      removeHook();
+    });
+  }
+
   function hookBrowserSettings() {
     const original = window.openPreferences;
     if (!("ZenSettings" in window) || typeof original !== "function") {
@@ -1302,6 +1378,7 @@
     migrateLegacyPrefs();
     readHidden();
     watchExclusiveOptions();
+    hookZenSettings();
     hookBrowserSettings();
     loadIconPacks().catch(log);
 

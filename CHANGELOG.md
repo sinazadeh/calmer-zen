@@ -8,6 +8,13 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [5.9.0] - 2026-12-09
+
+### Added
+
+- A Browser settings choice to open Zen's new settings in a tab, alongside
+  the existing classic settings tab and Zen's default window.
+
 ## [5.8.0] - 2026-12-09
 
 ### Added

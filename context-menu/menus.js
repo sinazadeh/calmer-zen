@@ -430,18 +430,19 @@ var ZenContextMenuShared = (() => {
   const PREF_ICON_PACK = "uc.fixcontext.iconpack";
 
   /**
-   * Options that are alternatives to each other: different looks for the
-   * same thing, so at most one of each group is on. They stay separate
+   * Options that are alternatives to each other, so at most one of each
+   * group is on. They stay separate
    * preferences (the names are shared with the theme store version), the
    * settings page shows each group as one choice, and the script switches
    * the others of a group off when one is switched on. When more than one is
    * on anyway (chrome.css without the script, an old backup), the first
-   * wins: chrome.css only applies the others while it's off.
+   * wins. For CSS options, the other blocks only apply while it's off.
    */
   const EXCLUSIVE_OPTIONS = [
     ["uc.hidecontext.icons", "uc.fixcontext.restoreicons"],
     ["uc.hidecontext.separators", "uc.fixcontext.faintseparators"],
     ["uc.fixcontext.applyzenaccent", "uc.fixcontext.applyzengradient"],
+    ["uc.fixcontext.settingsintab", "uc.fixcontext.zensettingsintab"],
   ];
 
   /**

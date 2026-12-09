@@ -177,10 +177,18 @@ const OPTIONS = [
     text: "Use the previous Library and toolbar controls. Restart Zen to apply this change.",
   },
   {
-    pref: "uc.fixcontext.settingsintab",
     available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
-    title: "Open browser settings in a tab",
-    text: "Open the browser’s Settings command in an about:preferences tab.",
+    title: "Browser settings",
+    text: "Choose where Zen's Settings command opens. Classic settings use about:preferences.",
+    choices: [
+      { id: "window", name: "Window" },
+      { id: "zen", name: "Zen tab", pref: "uc.fixcontext.zensettingsintab" },
+      {
+        id: "classic",
+        name: "Classic tab",
+        pref: "uc.fixcontext.settingsintab",
+      },
+    ],
   },
   {
     pref: "widget.macos.native-context-menus",

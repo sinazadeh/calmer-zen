@@ -79,6 +79,11 @@ if Context Menu Icons' repository goes away.
   inside `.sineItem[mod-id="zen-context-menu"]`, in about:preferences)
   opens the page instead of Sine's options box; the script hooks every
   about:preferences/about:settings page through a tabs progress listener.
+- Browser settings has three exclusive choices. `uc.fixcontext.settingsintab`
+  keeps the existing classic `about:preferences` behavior;
+  `uc.fixcontext.zensettingsintab` opens Zen's settings window URL in a tab.
+  The shared `ZenSettings.open` hook follows the active browser window,
+  reuses its settings tab, and is restored after the last window unloads.
 
 ## fx-autoconfig
 
