@@ -8,6 +8,13 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-09
+
+### Added
+
+- Appearance switches to disable Zen Library and open browser Settings in an
+  `about:preferences` tab. Library changes apply after restarting Zen.
+
 ## [5.7.0] - 2026-11-24
 
 ### Added

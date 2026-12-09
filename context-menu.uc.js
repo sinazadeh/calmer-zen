@@ -1196,6 +1196,33 @@
 
   /* ---------- opening the settings ---------- */
 
+  function hookBrowserSettings() {
+    const original = window.openPreferences;
+    if (!("ZenSettings" in window) || typeof original !== "function") {
+      return;
+    }
+
+    function openPreferences(pane, options) {
+      // Zen already routes requests for a specific pane to the tab.
+      if (
+        !unloaded &&
+        !pane &&
+        !options?.urlParams &&
+        isOn("uc.fixcontext.settingsintab")
+      ) {
+        pane = "paneGeneral";
+      }
+      return original.call(this, pane, options);
+    }
+
+    window.openPreferences = openPreferences;
+    cleanups.push(() => {
+      if (window.openPreferences === openPreferences) {
+        window.openPreferences = original;
+      }
+    });
+  }
+
   function openSettings() {
     const existing = gBrowser.tabs.find(
       (tab) =>
@@ -1275,6 +1302,7 @@
     migrateLegacyPrefs();
     readHidden();
     watchExclusiveOptions();
+    hookBrowserSettings();
     loadIconPacks().catch(log);
 
     window.addEventListener("popupshowing", onPopupShowing);

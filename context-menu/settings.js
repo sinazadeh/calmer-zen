@@ -65,7 +65,7 @@ const isMac = inZen
 
 /* ---------- options ---------- */
 
-// The style options of chrome.css, each one row on this settings page:
+// The appearance and browser options, each one row on this settings page:
 // - a switch: `pref`;
 // - a choice of values for one preference: `pref` and `choices` with ids;
 // - a choice between alternatives (Z.EXCLUSIVE_OPTIONS): `choices`, each
@@ -165,6 +165,22 @@ const OPTIONS = [
     pref: "uc.fixcontext.hidebookmarkicons",
     title: "Hide bookmark icons",
     text: "Hide bookmark and folder icons in the bookmarks toolbar.",
+  },
+  {
+    pref: "zen.library.enabled",
+    invert: true,
+    available: () =>
+      !inZen ||
+      Services.prefs.getPrefType("zen.library.enabled") ===
+        Services.prefs.PREF_BOOL,
+    title: "Disable Zen Library",
+    text: "Use the previous Library and toolbar controls. Restart Zen to apply this change.",
+  },
+  {
+    pref: "uc.fixcontext.settingsintab",
+    available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
+    title: "Open browser settings in a tab",
+    text: "Open the browser’s Settings command in an about:preferences tab.",
   },
   {
     pref: "widget.macos.native-context-menus",
@@ -1089,7 +1105,9 @@ function renderChoices(option, inactive) {
 
 function renderOptions() {
   document.getElementById("options").replaceChildren(
-    ...OPTIONS.filter((option) => !option.macOnly || isMac).map((option) => {
+    ...OPTIONS.filter(
+      (option) => (!option.macOnly || isMac) && (option.available?.() ?? true),
+    ).map((option) => {
       // Dimmed, but still there to set up ahead.
       const inactive = option.needs && !option.needs();
       return option.choices
@@ -1118,8 +1136,7 @@ function renderOptions() {
 
 /* ---------- backup ---------- */
 
-// The mod's own options; macOS's native-menus preference is the browser's
-// and depends on the computer, so it isn't backed up.
+// Back up the mod's own options. Browser preferences stay with the profile.
 const BACKUP_OPTIONS = OPTIONS.flatMap((option) =>
   option.choices
     ? option.pref
@@ -1391,7 +1408,12 @@ document.getElementById("suggest-apply").addEventListener("click", () => {
 
 // Changes made elsewhere (another settings tab, a backup restored by hand).
 prefs.observe(
-  ["uc.hidecontext.", "uc.fixcontext.", "widget.macos.native-context-menus"],
+  [
+    "uc.hidecontext.",
+    "uc.fixcontext.",
+    "widget.macos.native-context-menus",
+    "zen.library.enabled",
+  ],
   (name) => {
     if (name === Z.PREF_HIDDEN) {
       if (prefs.getString(Z.PREF_HIDDEN, "[]") !== lastSaved) {

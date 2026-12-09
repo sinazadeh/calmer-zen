@@ -38,6 +38,8 @@ Declutter your right click menus: switch off any option you never use, or tuck i
   - Hide the Back and Forward buttons when there is nowhere for them to go
   - Center bookmarks and folders in the bookmarks toolbar
   - Hide bookmark and folder icons in the bookmarks toolbar
+  - Disable Zen Library and restore the previous controls after restarting Zen
+  - Open the browser's **Settings** command in an `about:preferences` tab
 
 Coming from version 4 or the theme store version? The "Hide ..." options you had on become hidden items the first time version 5 runs, so your menus stay the way they were.
 
@@ -92,7 +94,8 @@ A few things to know:
 - **More** next to an item (shown when you point at it) moves it into **More options** at the end of its menu; click **In More options** to put it back. The preview shows where it went. Holding <kbd>Shift</kbd> while right-clicking shows the whole menu, for the menus Zen's own interface opens (tabs, sidebar, toolbars, bookmarks); a page's menu is opened by the page's process, which doesn't tell.
 - **Icons**, **Separators** and **Menu color** are one choice each on the settings page. Their underlying `about:config` preferences stay separate (shared with the theme store version), and switching one on switches its alternative off. With `chrome.css` alone, hiding icons or separators wins over restoring or fading them, and the accent color over the gradient.
 - **Icon style** picks Zen's icons, Fluent or ZenUI for restored icons and the quick actions; the list shows the picked style's icons. It's dimmed, with a note saying why, while neither is on, and so is **Gray extension icons** with no icons.
-- **Backup** saves the items you've hidden or moved to **More options**, your custom item order and your **Appearance** settings to a file (**Export settings…**), and puts them back from one (**Import settings…**), for instance in another profile or after reinstalling. Importing replaces your current choices, after asking. The macOS switch isn't included, since it's Zen's own setting.
+- **Backup** saves the items you've hidden or moved to **More options**, your custom item order and the mod's **Appearance** settings to a file (**Export settings…**), and puts them back from one (**Import settings…**), for instance in another profile or after reinstalling. Importing replaces your current choices, after asking. The Library and macOS menu switches use browser preferences that stay with the profile.
+- **Disable Zen Library** sets `zen.library.enabled` to `false`. Restart Zen after changing it. **Open browser settings in a tab** uses `uc.fixcontext.settingsintab` and takes effect immediately. Both switches are opt-in on a default profile.
 - The hidden items are saved in `uc.hidecontext.items`, the ones in **More options** in `uc.hidecontext.folded`, and custom order in `uc.hidecontext.order` (JSON in `about:config`); the style options use `uc.hidecontext.*` and `uc.fixcontext.*` switches, and the icon style is in `uc.fixcontext.iconpack` (`zen`, `fluent` or `zenui`). What the menus showed, for the list and the preview, is kept in `zen-context-menu.json` in your profile folder.
 
 If an item can't be hidden or an option stops doing anything after a Zen update, please [open an issue](https://github.com/sinazadeh/zen-calmer-context-menu/issues) with your Zen version (`about:support`) and the item or option's name.
