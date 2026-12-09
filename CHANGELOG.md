@@ -8,6 +8,15 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-09
+
+### Added
+
+- Hide items from the **Browser menu** alongside the existing context menus.
+  Its preview reflects your current hide choices and keeps Zen's native
+  order; it doesn't support custom reordering or **More options**. Account
+  labels aren't saved to the menu data file.
+
 ## [6.0.1] - 2026-12-09
 
 ### Changed

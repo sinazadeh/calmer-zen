@@ -411,12 +411,16 @@ const hiddenCount = (menu) =>
   [...allRows(menu)].filter((row) => hidden.has(row.key)).length;
 
 function orderedRows(menuId, rows) {
+  if (catalog.menus.find((menu) => menu.id === menuId)?.noReorder) {
+    return [...rows];
+  }
   const saved = orders.get(menuId);
   if (!saved?.length) return [...rows];
   return Z.orderByKeys(rows, saved);
 }
 
 function setGroupOrder(menu, group, dragged, target, after) {
+  if (menu.noReorder) return;
   const rows = orderedRows(menu.id, group.rows);
   const from = rows.findIndex(({ key }) => key === dragged);
   const over = rows.findIndex(({ key }) => key === target);
@@ -471,13 +475,15 @@ function renderRow(
   drag = null,
 ) {
   const off = hidden.has(row.key);
-  const isFolded = !inSubmenu && folded.has(row.key);
+  const canFold = !inSubmenu && !drag?.menu?.noFold;
+  const isFolded = canFold && folded.has(row.key);
   const children = row.children.filter(
     (child) => !query || matches(row) || matches(child),
   );
   const open = children.length > 0 && (unfolded.has(row.key) || !!query);
   const canDrag =
     !!drag &&
+    !drag.menu.noReorder &&
     !query &&
     !inRareGroup &&
     !inSubmenu &&
@@ -581,7 +587,7 @@ function renderRow(
         )
       : h("span"),
     // Only a menu's own items fold into its "More options".
-    inSubmenu
+    !canFold
       ? h("span")
       : h(
           "button",
@@ -1405,7 +1411,7 @@ function render({ focusKey } = {}) {
   searchEverywhere.setAttribute("aria-pressed", String(searchAll));
   searchEverywhere.classList.toggle("selected", searchAll);
   document.getElementById("reset-order").disabled =
-    !menu || !orders.has(menu.id) || (searchAll && !!query);
+    !menu || menu.noReorder || !orders.has(menu.id) || (searchAll && !!query);
   document.getElementById("suggest").hidden =
     hidden.size > 0 || !catalog.menus.length;
   if (menu) {

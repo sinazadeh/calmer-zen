@@ -2,8 +2,11 @@
 
 `context-menu/sample.js` is what `ZenContextMenu.catalog()` returned in a
 real Zen, saved as `var ZenContextMenuSample = {...}` with a `hidden` list
-added. The settings page loads it only when it can't reach the script
-(opened as a file, or before a restart).
+added. The Browser menu entry is a hand-curated, anonymized preview: keep its
+account row labeled **Account**, never copy the live row's label, which can
+contain a user's name or email. This protects profile identity in the
+checked-in sample. The settings page loads this file only when it can't reach
+the script (opened as a file, or before a restart).
 
 To make a new one:
 

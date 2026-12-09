@@ -21,6 +21,8 @@
 //     into hidden items, hides the items it's given (from every menu, with
 //     and without the defaults) and nothing else, leaves no separator out of
 //     place, and shows everything again once the list is cleared.
+//   - The main browser menu can hide an item by its stable id without hiding
+//     neighboring items, and is not recorded with potentially personal labels.
 
 import { spawn } from "node:child_process";
 import {
@@ -175,6 +177,59 @@ async function openMenus(marionette, pageUrl) {
   return menus;
 }
 
+async function openAppMenu(marionette) {
+  return marionette.run(
+    `const done = arguments[arguments.length - 1];
+     let finished = false;
+     const doneOnce = value => {
+       if (!finished) {
+         finished = true;
+         done(value);
+       }
+     };
+     const popup = document.getElementById("appMenu-popup");
+     const describe = () => {
+       const body = document.querySelector("#appMenu-mainView > .panel-subview-body");
+       if (!body) throw new Error("the browser menu's main view is missing");
+       return [...body.children]
+       .filter(el => !el.hidden && getComputedStyle(el).display != "none")
+       .map(el => ({
+         id: el.id,
+         label: el.getAttribute("label") || el.label || "",
+         separator: el.localName == "toolbarseparator",
+       }));
+     };
+     const finish = () => {
+       setTimeout(() => {
+         try {
+           const entries = describe();
+           popup.hidePopup();
+           setTimeout(() => doneOnce(entries), 100);
+         } catch (error) {
+           doneOnce({ error: String(error) });
+         }
+       }, 300);
+     };
+     if (!popup) {
+       doneOnce({ error: "the browser menu is missing" });
+       return;
+     }
+     if (popup.state == "open") {
+       finish();
+     } else {
+       popup.addEventListener("popupshown", finish, { once: true });
+       try {
+         PanelUI.show();
+       } catch (error) {
+         doneOnce({ error: String(error) });
+       }
+       setTimeout(() => doneOnce({ error: "the browser menu didn't open" }), 7000);
+     }`,
+    [],
+    { async: true, timeoutMs: 10000 },
+  );
+}
+
 async function main() {
   const args = parseArgs();
   const css = await readFile(new URL("chrome.css", ROOT), "utf8");
@@ -242,7 +297,11 @@ async function main() {
       "about:blank",
     ],
     {
-      env: { ...process.env, MOZ_CRASHREPORTER_DISABLE: "1" },
+      env: {
+        ...process.env,
+        MOZ_CRASHREPORTER_DISABLE: "1",
+        MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1",
+      },
       stdio: "ignore",
     },
   );
@@ -383,6 +442,7 @@ async function main() {
     }
 
     // The item list (context-menu.uc.js).
+    console.log("\nChecking the browser menu item list...");
     const script = await loadScript(marionette);
     if (!script.loaded) {
       fail("item list", "browser window", "context-menu.uc.js didn't load");
@@ -393,6 +453,53 @@ async function main() {
           "options",
           "the old Reload Tab option wasn't migrated",
         );
+      }
+      const browserMenuCatalog = await marionette.run(
+        `const done = arguments[arguments.length - 1];
+         window.ZenContextMenu.catalog().then(({ menus }) => {
+           const menu = menus.find(item => item.id == "appMenu-popup");
+           if (!menu) {
+             done({ error: "the Browser menu isn't listed" });
+             return;
+           }
+           const rows = menu.groups.flatMap(group => group.rows);
+           done({
+             keys: rows.map(row => row.key),
+             account: rows.find(row => row.key == "#appMenu-fxa-status2")?.label,
+             noReorder: menu.noReorder,
+             noFold: menu.noFold,
+           });
+         }).catch(error => done({ error: String(error) }));`,
+        [],
+        { async: true },
+      );
+      if (browserMenuCatalog?.error) {
+        fail("browser menu", "settings catalog", browserMenuCatalog.error);
+      } else {
+        const keys = new Set(browserMenuCatalog?.keys ?? []);
+        for (const id of ["history-button", "settings-button"]) {
+          if (!keys.has(`#appMenu-${id}`)) {
+            fail(
+              "browser menu",
+              "settings catalog",
+              `#appMenu-${id} is missing`,
+            );
+          }
+        }
+        if (browserMenuCatalog?.account !== "Account") {
+          fail(
+            "browser menu",
+            "settings catalog",
+            "account label isn't anonymized",
+          );
+        }
+        if (!browserMenuCatalog?.noReorder || !browserMenuCatalog?.noFold) {
+          fail(
+            "browser menu",
+            "settings catalog",
+            "native-order constraints are missing",
+          );
+        }
       }
       // One switch also hides the item's other states ("Reload Tabs").
       const { ALIASES } = vm.runInNewContext(
@@ -413,6 +520,69 @@ async function main() {
           `Services.prefs.setStringPref("uc.calmerzen.hidecontext.items", JSON.stringify(arguments[0]));`,
           [keys],
         );
+      console.log("Checking browser menu hide/restore and saved data...");
+      await openMenus(marionette, pageUrl);
+      await new Promise((resolve) => setTimeout(resolve, 2200));
+      const readBrowserMenu = async () => {
+        const entries = await openAppMenu(marionette);
+        if (!Array.isArray(entries)) {
+          fail(
+            "browser menu",
+            "main menu",
+            entries?.error ?? "couldn't read the menu",
+          );
+          return [];
+        }
+        return entries;
+      };
+      const browserMenu = itemsOf(await readBrowserMenu());
+      for (const id of ["appMenu-history-button", "appMenu-settings-button"]) {
+        if (!browserMenu.has(id)) {
+          fail("browser menu", "main menu", `#${id} is missing`);
+        }
+      }
+      await setHidden(["#appMenu-history-button"]);
+      const browserMenuHidden = itemsOf(await readBrowserMenu());
+      if (browserMenuHidden.has("appMenu-history-button")) {
+        fail("browser menu", "main menu", "#appMenu-history-button is showing");
+      }
+      if (!browserMenuHidden.has("appMenu-settings-button")) {
+        fail(
+          "browser menu",
+          "main menu",
+          "also hides #appMenu-settings-button",
+        );
+      }
+      await setHidden([]);
+      if (
+        !(await readBrowserMenu()).some(
+          (entry) => entry.id === "appMenu-history-button",
+        )
+      ) {
+        fail("browser menu", "main menu", "the hidden item wasn't restored");
+      }
+      const recordedAppMenu = await marionette.run(
+        `const done = arguments[arguments.length - 1];
+         (async () => {
+           const text = await IOUtils.readUTF8(
+             PathUtils.join(PathUtils.profileDir, "zen-context-menu.json"));
+           const data = JSON.parse(text);
+           done(Object.values(data.items).some(item => item.menu == "appMenu-popup") ||
+             Object.keys(data.snapshots).some(key => key == "appMenu-popup" ||
+               key.startsWith("appMenu-popup/")));
+         })().catch(error => done({ error: String(error) }));`,
+        [],
+        { async: true },
+      );
+      if (typeof recordedAppMenu !== "boolean") {
+        fail(
+          "browser menu",
+          "saved data",
+          `couldn't inspect saved data: ${recordedAppMenu?.error}`,
+        );
+      } else if (recordedAppMenu) {
+        fail("browser menu", "saved data", "the browser menu was recorded");
+      }
       const compare = (run, baseline, menus, hiding) => {
         for (const [menu, entries] of menus) {
           if (!entries) continue;
@@ -454,7 +624,15 @@ async function main() {
   } finally {
     await marionette?.quit();
     browser.kill();
-    await rm(profile, { recursive: true, force: true });
+    if (browser.exitCode === null) {
+      await new Promise((resolve) => browser.once("exit", resolve));
+    }
+    await rm(profile, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 500,
+    });
   }
 
   const summary = [

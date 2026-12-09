@@ -276,6 +276,28 @@ test("menus and sections are listed once", () => {
   }
 });
 
+test("the browser menu is hide-only and never exposes the account label", () => {
+  const menu = Z.MENUS.find(({ id }) => id === "appMenu-popup");
+  assert.equal(menu?.viewId, "appMenu-mainView");
+  assert.equal(menu?.noReorder, true);
+  assert.equal(menu?.noFold, true);
+  assert.equal(
+    Z.itemKey({ tag: "toolbaritem", id: "appMenu-fxa-status2" }, menu.id),
+    "#appMenu-fxa-status2",
+  );
+  assert.equal(Z.LABELS["#appMenu-fxa-status2"], "Account");
+});
+
+test("the standalone settings preview uses an anonymized browser account row", async () => {
+  const sample = await read("context-menu/sample.js");
+  const data = vm.runInNewContext(`${sample}\nZenContextMenuSample;`, {});
+  const menu = data.menus.find(({ id }) => id === "appMenu-popup");
+  const account = menu.groups
+    .flatMap(({ rows }) => rows)
+    .find(({ key }) => key === "#appMenu-fxa-status2");
+  assert.equal(account.label, "Account");
+});
+
 test("withoutSelection keeps the selected text out of saved labels", () => {
   const selection = "  Selectable paragraph text. ";
   assert.equal(

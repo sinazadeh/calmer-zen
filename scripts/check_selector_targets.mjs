@@ -41,9 +41,11 @@ const { MENUS } = vm.runInNewContext(
 // Firefox files defining the menus and icons chrome.css uses. Zen's own
 // sources are scanned whole (see ZEN_PATHS), as its files move around more.
 const FIREFOX_SOURCES = [
+  "browser/base/content/appmenu-viewcache.inc.xhtml",
   "browser/base/content/browser-context.inc.xhtml",
   "browser/base/content/main-popupset.inc.xhtml",
   "browser/base/content/navigator-toolbox.inc.xhtml",
+  "browser/components/customizableui/content/panelUI.inc.xhtml",
   "browser/components/places/content/placesContextMenu.inc.xhtml",
   "browser/components/extensions/parent/ext-menus.js",
   "browser/components/urlbar/content/SmartbarInput.mjs",

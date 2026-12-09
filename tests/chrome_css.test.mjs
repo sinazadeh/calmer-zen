@@ -90,7 +90,13 @@ test("hiding unavailable options covers the menus the settings page lists", asyn
   assert.ok(start >= 0);
   const block = code.slice(start, code.indexOf("[disabled]", start));
   const menus = [...block.matchAll(/#([\w-]+)/g)].map((m) => m[1]);
-  assert.deepEqual(menus.sort(), Array.from(Z.MENUS, (menu) => menu.id).sort());
+  assert.deepEqual(
+    menus.sort(),
+    Array.from(Z.MENUS)
+      .filter((menu) => !menu.viewId)
+      .map((menu) => menu.id)
+      .sort(),
+  );
 });
 
 test("an alternative option only applies while the one it gives way to is off", async () => {

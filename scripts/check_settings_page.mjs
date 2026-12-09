@@ -123,6 +123,40 @@ try {
         problems.push("switching an item back on left its row off");
       }
 
+      const browserMenuTab = page.getByRole("tab", { name: "Browser menu" });
+      if ((await browserMenuTab.count()) === 0) {
+        problems.push("the Browser menu isn't listed");
+      } else {
+        await browserMenuTab.click();
+        const historyRow = page.locator(
+          '.row [data-key="#appMenu-history-button"]',
+        );
+        if ((await historyRow.count()) === 0) {
+          problems.push("the Browser menu doesn't list History");
+        }
+        if ((await page.locator(".row .fold").count()) !== 0) {
+          problems.push("the Browser menu offers unsupported More options");
+        }
+        if (!(await page.locator("#reset-order").isDisabled())) {
+          problems.push("the Browser menu allows an unsupported custom order");
+        }
+        if (
+          (await page
+            .locator('.row .drag-handle[aria-disabled="false"]')
+            .count()) !== 0
+        ) {
+          problems.push("the Browser menu has draggable items");
+        }
+        if (
+          !(await page
+            .locator('.preview [data-key="#appMenu-history-button"]')
+            .count())
+        ) {
+          problems.push("the Browser menu preview doesn't show History");
+        }
+        await page.getByRole("tab", { name: "Tabs" }).click();
+      }
+
       // The preview follows the Icons choice immediately. "None" removes
       // both images and the blank slots that otherwise align iconless rows.
       const iconChoices = page.getByRole("radiogroup", { name: "Icons" });

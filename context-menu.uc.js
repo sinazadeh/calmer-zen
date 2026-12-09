@@ -29,6 +29,7 @@
   );
   const Z = scope.ZenContextMenuShared;
   const MENU_IDS = new Set(Z.MENUS.map((menu) => menu.id));
+  const APP_MENU_ID = "appMenu-popup";
 
   // What the menus showed when they were opened: labels and icons for the
   // settings page, items that only exist while a menu is open (extensions'),
@@ -40,9 +41,16 @@
   // Items not seen for this long are forgotten, unless they're hidden.
   const FORGET_AFTER = 180 * 24 * 60 * 60 * 1000;
 
-  const ITEM_TAGS = new Set(["menu", "menuitem", "menugroup"]);
+  const ITEM_TAGS = new Set([
+    "menu",
+    "menuitem",
+    "menugroup",
+    "toolbarbutton",
+    "toolbaritem",
+  ]);
   const isItem = (el) => ITEM_TAGS.has(el.localName);
-  const isSeparator = (el) => el.localName === "menuseparator";
+  const isSeparator = (el) =>
+    el.localName === "menuseparator" || el.localName === "toolbarseparator";
 
   const cleanups = [];
   let unloaded = false;
@@ -186,21 +194,38 @@
     };
   }
 
-  // The managed menu a popup belongs to: the popup itself, or the menu one of
-  // its submenus (or their submenus) opens from.
+  // The managed menu a popup belongs to, including the main menu's panel
+  // views and their nested popups.
   function rootMenuOf(popup) {
     let current = popup;
-    for (let depth = 0; current && depth < 4; depth++) {
-      if (current.localName === "menupopup" && MENU_IDS.has(current.id)) {
+    for (let depth = 0; current && depth < 12; depth++) {
+      if (
+        MENU_IDS.has(current.id) &&
+        (current.localName === "menupopup" ||
+          (current.id === APP_MENU_ID && current.localName === "panel"))
+      ) {
         return current;
       }
-      const menu = current.parentElement;
-      if (menu?.localName !== "menu") {
-        return null;
-      }
-      current = menu.parentElement;
+      current = current.parentElement;
     }
     return null;
+  }
+
+  function appMenuContents(view) {
+    return view?.querySelector(".panel-subview-body") ?? view;
+  }
+
+  function appMenuView(viewId = "appMenu-mainView") {
+    const live = document.getElementById(viewId);
+    if (live) {
+      return live;
+    }
+    const cacheId = document
+      .getElementById(APP_MENU_ID)
+      ?.querySelector("panelmultiview")
+      ?.getAttribute("viewCacheId");
+    const template = cacheId && document.getElementById(cacheId);
+    return template?.content?.querySelector(`#${viewId}`) ?? null;
   }
 
   function keyOf(el, root) {
@@ -650,28 +675,63 @@
   // Zen's and other mods') have decided what to show.
   function onPopupShowing(event) {
     const popup = event.target;
-    if (popup.localName !== "menupopup" || event.defaultPrevented) {
+    const appMenu = popup.id === APP_MENU_ID && popup.localName === "panel";
+    if (
+      (popup.localName !== "menupopup" && !appMenu) ||
+      event.defaultPrevented
+    ) {
       return;
     }
-    try {
-      tintIcons(popup);
-    } catch (ex) {
-      log(ex);
+    if (popup.localName === "menupopup") {
+      try {
+        tintIcons(popup);
+      } catch (ex) {
+        log(ex);
+      }
     }
     // "More options" holds items of its menu, which were dealt with there.
-    const root = !ownElement(popup) && rootMenuOf(popup);
+    const root = appMenu ? popup : !ownElement(popup) && rootMenuOf(popup);
     if (!root) {
       return;
     }
     try {
-      watch(popup, root);
-      apply(popup, root);
+      const managedPopup =
+        appMenu && root.id === APP_MENU_ID
+          ? appMenuContents(appMenuView())
+          : popup;
+      if (!managedPopup) {
+        return;
+      }
+      watch(managedPopup, root);
+      apply(managedPopup, root);
       if (popup === root) {
-        rearrange(popup, root);
+        if (root.id !== APP_MENU_ID) {
+          rearrange(popup, root);
+        }
         // Custom order, quick actions and More options can change which
         // separators are at an edge or next to each other.
-        apply(popup, root);
+        if (root.id !== APP_MENU_ID) {
+          apply(popup, root);
+        }
       }
+    } catch (ex) {
+      log(ex);
+    }
+  }
+
+  function onViewShowing(event) {
+    const view = event.target;
+    if (view.localName !== "panelview") {
+      return;
+    }
+    const root = rootMenuOf(view);
+    if (root?.id !== APP_MENU_ID) {
+      return;
+    }
+    try {
+      const popup = appMenuContents(view);
+      watch(popup, root);
+      apply(popup, root);
     } catch (ex) {
       log(ex);
     }
@@ -690,7 +750,7 @@
       log(ex);
     }
     const root = !ownElement(popup) && rootMenuOf(popup);
-    if (root) {
+    if (root && root.id !== APP_MENU_ID) {
       // Labels are filled in by Fluent right after the menu shows.
       setTimeout(() => {
         if (!unloaded && popup.state === "open") {
@@ -703,6 +763,13 @@
   function onPopupHidden(event) {
     restore(event.target);
     unarrange(event.target);
+    if (event.target.id === APP_MENU_ID) {
+      for (const popup of [...states.keys()]) {
+        if (rootMenuOf(popup) === event.target) {
+          restore(popup);
+        }
+      }
+    }
   }
 
   /* ---------- what the menus showed ---------- */
@@ -859,6 +926,9 @@
 
   // Saves what an open menu shows (and what this script hid in it).
   function record(popup, root) {
+    if (root.id === APP_MENU_ID) {
+      return;
+    }
     const now = Date.now();
     // Text from the page that labels may quote: the selection, or the
     // link's text ("Search Google for “<link text>”").
@@ -1191,7 +1261,13 @@
       if (!popup) {
         continue;
       }
-      const rows = await rowsOf(popup, popup, null, icons);
+      const menuContents = def.viewId
+        ? appMenuContents(appMenuView(def.viewId))
+        : popup;
+      if (!menuContents) {
+        continue;
+      }
+      const rows = await rowsOf(menuContents, popup, null, icons);
       let groups;
       if (def.sections) {
         groups = Z.groupRows(def, rows);
@@ -1230,6 +1306,8 @@
         hint: def.hint,
         groups,
         snapshots,
+        noReorder: !!def.noReorder,
+        noFold: !!def.noFold,
       });
     }
     return { menus };
@@ -1439,6 +1517,7 @@
 
     window.addEventListener("popupshowing", onPopupShowing);
     window.addEventListener("popupshown", onPopupShown);
+    window.addEventListener("ViewShowing", onViewShowing, true);
     // Restore moved extension items in the capture phase, before Firefox's
     // popuphidden handlers remove their temporary nodes. Restoring afterward
     // leaks another copy into the next opening of the menu.
@@ -1447,6 +1526,7 @@
     cleanups.push(() => {
       window.removeEventListener("popupshowing", onPopupShowing);
       window.removeEventListener("popupshown", onPopupShown);
+      window.removeEventListener("ViewShowing", onViewShowing, true);
       window.removeEventListener("popuphidden", onPopupHidden, true);
       window.removeEventListener("contextmenu", onContextMenu, true);
       for (const popup of [...states.keys()]) {

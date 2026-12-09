@@ -226,6 +226,14 @@ var ZenContextMenuShared = (() => {
       name: "New button",
       hint: "Right-click the + button at the bottom of the sidebar.",
     },
+    {
+      id: "appMenu-popup",
+      name: "Browser menu",
+      hint: "Open the main menu from the toolbar.",
+      viewId: "appMenu-mainView",
+      noReorder: true,
+      noFold: true,
+    },
   ];
 
   /**
@@ -283,6 +291,9 @@ var ZenContextMenuShared = (() => {
     "#context-viewsource-wrapLongLines": "Wrap Long Lines",
     "#context-viewsource-highlightSyntax": "Syntax Highlighting",
     "#toolbar-context-zcm-settings": "Calmer Zen Settings…",
+    // This row may contain the signed-in user's name or email.
+    "#appMenu-fxa-status2": "Account",
+    "#appMenu-zoom-controls": "Zoom controls",
   };
 
   /** Mods known to add menu items, recognized by their items' ids. */
