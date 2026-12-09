@@ -8,6 +8,13 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [5.9.1] - 2026-12-09
+
+### Changed
+
+- Clarified the Browser settings choices for Zen's window, Zen's tab and
+  Firefox settings.
+
 ## [5.9.0] - 2026-12-09
 
 ### Added

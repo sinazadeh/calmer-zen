@@ -179,13 +179,17 @@ const OPTIONS = [
   {
     available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
     title: "Browser settings",
-    text: "Choose where Zen's Settings command opens. Classic settings use about:preferences.",
+    text: "Clicking Settings opens the selected page or window. Firefox Settings uses about:preferences.",
     choices: [
-      { id: "window", name: "Window" },
-      { id: "zen", name: "Zen tab", pref: "uc.fixcontext.zensettingsintab" },
+      { id: "window", name: "Zen Settings (Window)" },
+      {
+        id: "zen",
+        name: "Zen Settings (Tab)",
+        pref: "uc.fixcontext.zensettingsintab",
+      },
       {
         id: "classic",
-        name: "Classic tab",
+        name: "Firefox Settings",
         pref: "uc.fixcontext.settingsintab",
       },
     ],
