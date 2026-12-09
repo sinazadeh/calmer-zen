@@ -1,18 +1,18 @@
 {
   "id": "zen-context-menu",
-  "name": "Zen Calmer Context Menu",
-  "description": "Declutter Zen's right click menus: hide any option, including ones from Zen, other mods and extensions, from a clean settings page",
-  "homepage": "https://github.com/sinazadeh/zen-calmer-context-menu",
+  "name": "Calmer Zen",
+  "description": "Customize Zen's context menus, sidebar, toolbar, Library and settings from one place",
+  "homepage": "https://github.com/sinazadeh/calmer-zen",
   "style": "chrome.css",
   "readme": "README.md",
   "preferences": "preferences.json",
-  "image": "https://raw.githubusercontent.com/sinazadeh/zen-calmer-context-menu/main/image.png",
+  "image": "https://raw.githubusercontent.com/sinazadeh/calmer-zen/main/image.png",
   "author": "sinazadeh",
-  "version": "5.10.0",
+  "version": "6.0.0",
   "tags": ["context menu", "declutter"],
   "fork": ["zen"],
   "createdAt": "2024-10-06",
-  "updatedAt": "2026-12-09T04:33:12Z",
+  "updatedAt": "2026-12-09T13:39:30Z",
   "scripts": {
     "context-menu.uc.js": {
       "include": ["chrome://browser/content/browser.xhtml"]

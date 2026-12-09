@@ -10,6 +10,12 @@ stays blank. External links call an allowlisted method on
 page. Only pass fixed, mod-authored URLs to that method. Content- or
 user-provided URLs require `openWebLinkIn` instead.
 
+## Startup cache
+
+The settings-page button confirms before calling the same cache invalidation
+and restart APIs as `about:support`. It is disabled outside Zen; never clear
+the cache or restart without confirmation, and report errors on the page.
+
 ## Backups
 
 The Backup card exports `makeBackup()` (in `menus.js`): `format`, `version`,

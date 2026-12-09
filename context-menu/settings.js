@@ -65,7 +65,8 @@ const isMac = inZen
 
 /* ---------- options ---------- */
 
-// The appearance and browser options, each one row on this settings page:
+// The appearance and browser options, each one row on this settings page.
+// `section` selects a browser card; omitted options are for context menus.
 // - a switch: `pref`;
 // - a choice of values for one preference: `pref` and `choices` with ids;
 // - a choice between alternatives (Z.EXCLUSIVE_OPTIONS): `choices`, each
@@ -73,22 +74,22 @@ const isMac = inZen
 // `needs` says when an option has an effect; it's dimmed otherwise.
 const OPTIONS = [
   {
-    pref: "uc.fixcontext.ergonomicsfortabs",
+    pref: "uc.calmerzen.fixcontext.ergonomicsfortabs",
     title: "Reorder the tab menu",
     text: "Tab actions first (split view, mute, Essentials, pin...), then moving and organizing, then everything else, then closing.",
   },
   {
-    pref: "uc.fixcontext.tabactions",
+    pref: "uc.calmerzen.fixcontext.tabactions",
     title: "Quick actions in the tab menu",
     text: "Reload, Pin, Essentials and Bookmark as a row of buttons at the top of the tab menu. Point at one to see its name.",
   },
   {
-    pref: "uc.hidecontext.copylink",
+    pref: "uc.calmerzen.hidecontext.copylink",
     title: "One Copy Link option",
     text: "Show “Copy Clean Link” when a link has tracking parameters to remove, and “Copy Link” when it doesn't, instead of both.",
   },
   {
-    pref: "uc.hidecontext.disabled",
+    pref: "uc.calmerzen.hidecontext.disabled",
     title: "Hide unavailable options",
     text: "Hide the options Zen shows greyed out, like Paste with nothing copied or Undo with nothing to undo.",
   },
@@ -97,27 +98,32 @@ const OPTIONS = [
     text: "Zen's: only the ones Zen shows (extensions, containers...). Every option: one next to each, like Zen before 1.12.9b. None: only checkmarks.",
     choices: [
       { id: "zen", name: "Zen's" },
-      { id: "every", name: "Every option", pref: "uc.fixcontext.restoreicons" },
-      { id: "none", name: "None", pref: "uc.hidecontext.icons" },
+      {
+        id: "every",
+        name: "Every option",
+        pref: "uc.calmerzen.fixcontext.restoreicons",
+      },
+      { id: "none", name: "None", pref: "uc.calmerzen.hidecontext.icons" },
     ],
   },
   {
-    pref: "uc.fixcontext.iconpack",
+    pref: "uc.calmerzen.fixcontext.iconpack",
     title: "Icon style",
     text: "For the icons of every option and the quick actions. Fluent and ZenUI are from Context Menu Icons by Starry-AXQG.",
     choices: Z.ICON_PACKS,
     samples: true,
     needs: () =>
-      (isOn("uc.fixcontext.restoreicons") && !isOn("uc.hidecontext.icons")) ||
-      isOn("uc.fixcontext.tabactions"),
+      (isOn("uc.calmerzen.fixcontext.restoreicons") &&
+        !isOn("uc.calmerzen.hidecontext.icons")) ||
+      isOn("uc.calmerzen.fixcontext.tabactions"),
     inactiveText:
       "Not used yet: set Icons to “Every option”, or turn on the quick actions.",
   },
   {
-    pref: "uc.fixcontext.grayscaleicons",
+    pref: "uc.calmerzen.fixcontext.grayscaleicons",
     title: "Gray extension icons",
     text: "Draw the icons of extensions' options in grays, in color again under the pointer.",
-    needs: () => !isOn("uc.hidecontext.icons"),
+    needs: () => !isOn("uc.calmerzen.hidecontext.icons"),
     inactiveText: "Not used while Icons is set to None.",
   },
   {
@@ -125,8 +131,12 @@ const OPTIONS = [
     text: "The lines between groups of options.",
     choices: [
       { id: "lines", name: "Lines" },
-      { id: "faint", name: "Faint", pref: "uc.fixcontext.faintseparators" },
-      { id: "none", name: "None", pref: "uc.hidecontext.separators" },
+      {
+        id: "faint",
+        name: "Faint",
+        pref: "uc.calmerzen.fixcontext.faintseparators",
+      },
+      { id: "none", name: "None", pref: "uc.calmerzen.hidecontext.separators" },
     ],
   },
   {
@@ -137,36 +147,41 @@ const OPTIONS = [
       {
         id: "gradient",
         name: "Space gradient",
-        pref: "uc.fixcontext.applyzengradient",
+        pref: "uc.calmerzen.fixcontext.applyzengradient",
       },
       {
         id: "color",
         name: "Space color",
-        pref: "uc.fixcontext.applyzenaccent",
+        pref: "uc.calmerzen.fixcontext.applyzenaccent",
       },
     ],
   },
   {
-    pref: "uc.fixcontext.hideworkspaceindicator",
+    section: "browser-appearance-options",
+    pref: "uc.calmerzen.fixcontext.hideworkspaceindicator",
     title: "Hide workspace indicator",
     text: "Hide the current workspace indicator from the sidebar.",
   },
   {
-    pref: "uc.fixcontext.hideunavailablebackforward",
+    section: "browser-appearance-options",
+    pref: "uc.calmerzen.fixcontext.hideunavailablebackforward",
     title: "Hide unavailable Back and Forward",
     text: "Hide each button when there is no page to go back or forward to; both remain visible while customizing the toolbar.",
   },
   {
-    pref: "uc.fixcontext.centerbookmarks",
+    section: "browser-appearance-options",
+    pref: "uc.calmerzen.fixcontext.centerbookmarks",
     title: "Center bookmarks",
     text: "Center bookmarks and folders in the bookmarks toolbar.",
   },
   {
-    pref: "uc.fixcontext.hidebookmarkicons",
+    section: "browser-appearance-options",
+    pref: "uc.calmerzen.fixcontext.hidebookmarkicons",
     title: "Hide bookmark icons",
     text: "Hide bookmark and folder icons in the bookmarks toolbar.",
   },
   {
+    section: "browser-behavior-options",
     pref: "zen.library.enabled",
     invert: true,
     available: () =>
@@ -177,6 +192,7 @@ const OPTIONS = [
     text: "Use the previous Library and toolbar controls. Restart Zen to apply this change.",
   },
   {
+    section: "browser-behavior-options",
     available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
     title: "Browser settings",
     text: "Clicking Settings opens the selected page or window. Firefox Settings uses about:preferences.",
@@ -185,17 +201,18 @@ const OPTIONS = [
       {
         id: "zen",
         name: "Zen Settings (Tab)",
-        pref: "uc.fixcontext.zensettingsintab",
+        pref: "uc.calmerzen.fixcontext.zensettingsintab",
       },
       {
         id: "classic",
         name: "Firefox Settings",
-        pref: "uc.fixcontext.settingsintab",
+        pref: "uc.calmerzen.fixcontext.settingsintab",
       },
     ],
   },
   {
-    pref: "uc.fixcontext.zenlinkintab",
+    section: "browser-behavior-options",
+    pref: "uc.calmerzen.fixcontext.zenlinkintab",
     available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
     title: "Open the Zen Settings link in a tab",
     text: "In Firefox Settings, open its Zen Settings link in a tab instead of a window. This does not change the Settings command above.",
@@ -292,6 +309,9 @@ function tagFor(source) {
   if (!source) {
     return null;
   }
+  if (source === "Calmer Context Menu") {
+    source = "Calmer Zen";
+  }
   const kind =
     source === "Zen"
       ? "zen"
@@ -314,6 +334,33 @@ function ask(text, okLabel) {
       { once: true },
     );
   });
+}
+
+async function clearStartupCache() {
+  if (
+    !(await ask(
+      "Zen will restart to clear its startup cache. Save your work before continuing.",
+      "Clear cache and restart",
+    ))
+  ) {
+    return;
+  }
+  try {
+    Services.appinfo.invalidateCachesOnRestart();
+    Services.startup.quit(
+      Ci.nsIAppStartup.eRestart | Ci.nsIAppStartup.eAttemptQuit,
+    );
+  } catch (ex) {
+    console.error("[Calmer Zen] couldn't clear the startup cache", ex);
+    document.getElementById("startup-cache-status").textContent =
+      "Couldn't clear the startup cache. Try about:support instead.";
+  }
+}
+
+const clearCacheButton = document.getElementById("clear-startup-cache");
+if (inZen) {
+  clearCacheButton.disabled = false;
+  clearCacheButton.addEventListener("click", clearStartupCache);
 }
 
 function ago(time) {
@@ -825,7 +872,7 @@ const COPY_LINK_PAIRS = [
 
 function copyLinkEntriesToHide(entries) {
   const hiddenKeys = new Set();
-  if (!isOn("uc.hidecontext.copylink")) {
+  if (!isOn("uc.calmerzen.hidecontext.copylink")) {
     return hiddenKeys;
   }
   for (const [regularKey, cleanKey] of COPY_LINK_PAIRS) {
@@ -838,19 +885,20 @@ function copyLinkEntriesToHide(entries) {
 }
 
 function setPreviewAppearance(preview) {
-  preview.dataset.separators = isOn("uc.hidecontext.separators")
+  preview.dataset.separators = isOn("uc.calmerzen.hidecontext.separators")
     ? "none"
-    : isOn("uc.fixcontext.faintseparators")
+    : isOn("uc.calmerzen.fixcontext.faintseparators")
       ? "faint"
       : "lines";
-  preview.dataset.color = isOn("uc.fixcontext.applyzenaccent")
+  preview.dataset.color = isOn("uc.calmerzen.fixcontext.applyzenaccent")
     ? "space"
-    : isOn("uc.fixcontext.applyzengradient")
+    : isOn("uc.calmerzen.fixcontext.applyzengradient")
       ? "gradient"
       : "theme";
   preview.classList.toggle(
     "gray-extensions",
-    isOn("uc.fixcontext.grayscaleicons") && !isOn("uc.hidecontext.icons"),
+    isOn("uc.calmerzen.fixcontext.grayscaleicons") &&
+      !isOn("uc.calmerzen.hidecontext.icons"),
   );
 
   if (!chromeWin) {
@@ -936,11 +984,14 @@ function renderPreview() {
       entry.separator ||
       (!hidden.has(Z.canonicalKey(entry.key)) &&
         !copyLinkHidden.has(entry.key) &&
-        !(isOn("uc.hidecontext.disabled") && entry.disabled)),
+        !(isOn("uc.calmerzen.hidecontext.disabled") && entry.disabled)),
   }));
-  const showIcons = !isOn("uc.hidecontext.icons");
+  const showIcons = !isOn("uc.calmerzen.hidecontext.icons");
   let actions = [];
-  if (menu.id === "tabContextMenu" && isOn("uc.fixcontext.tabactions")) {
+  if (
+    menu.id === "tabContextMenu" &&
+    isOn("uc.calmerzen.fixcontext.tabactions")
+  ) {
     actions = TAB_ACTION_KEYS.map((key) =>
       all.find((entry) => entry.key === key && entry.visible),
     ).filter(Boolean);
@@ -1122,34 +1173,48 @@ function renderChoices(option, inactive) {
 }
 
 function renderOptions() {
-  document.getElementById("options").replaceChildren(
-    ...OPTIONS.filter(
-      (option) => (!option.macOnly || isMac) && (option.available?.() ?? true),
-    ).map((option) => {
-      // Dimmed, but still there to set up ahead.
-      const inactive = option.needs && !option.needs();
-      return option.choices
-        ? renderChoices(option, inactive)
-        : h(
-            "label",
-            { class: `option${inactive ? " inactive" : ""}` },
-            optionText(option, inactive),
-            h("input", {
-              type: "checkbox",
-              class: "switch",
-              checked: optionValue(option),
-              onchange: (e) => {
-                prefs.setBool(
-                  option.pref,
-                  option.invert ? !e.target.checked : e.target.checked,
-                );
-                renderOptions();
-                renderPreview();
-              },
-            }),
-          );
-    }),
-  );
+  for (const section of [
+    "options",
+    "browser-appearance-options",
+    "browser-behavior-options",
+  ]) {
+    const options = OPTIONS.filter(
+      (option) =>
+        (option.section ?? "options") === section &&
+        (!option.macOnly || isMac) &&
+        (option.available?.() ?? true),
+    );
+    const container = document.getElementById(section);
+    container.parentElement.hidden = options.length === 0;
+    const heading = container.parentElement.querySelector("h2");
+    const link = document.querySelector(`[data-section="${heading.id}"]`);
+    link.hidden = container.parentElement.hidden;
+    container.replaceChildren(
+      ...options.map((option) => {
+        const inactive = option.needs && !option.needs();
+        return option.choices
+          ? renderChoices(option, inactive)
+          : h(
+              "label",
+              { class: `option${inactive ? " inactive" : ""}` },
+              optionText(option, inactive),
+              h("input", {
+                type: "checkbox",
+                class: "switch",
+                checked: optionValue(option),
+                onchange: (e) => {
+                  prefs.setBool(
+                    option.pref,
+                    option.invert ? !e.target.checked : e.target.checked,
+                  );
+                  renderOptions();
+                  renderPreview();
+                },
+              }),
+            );
+      }),
+    );
+  }
 }
 
 /* ---------- backup ---------- */
@@ -1178,7 +1243,7 @@ function backupStatus(text, { error = false } = {}) {
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 const backupName = () =>
-  `calmer-context-menu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  `calmer-zen-backup-${new Date().toISOString().slice(0, 10)}.json`;
 
 // Where to save a backup, picked in Zen's Save dialog; null if cancelled.
 // (A chrome:// page can't start a download with <a download>.)
@@ -1217,7 +1282,7 @@ async function exportBackup() {
   const name = backupName();
   const exported = `${plural(hidden.size, "hidden item")}${
     folded.size ? `, ${plural(folded.size, "folded item")}` : ""
-  }${orders.size ? `, custom order for ${plural(orders.size, "menu")}` : ""} and the appearance settings`;
+  }${orders.size ? `, custom order for ${plural(orders.size, "menu")}` : ""} and the Calmer Zen settings`;
   if (!inZen) {
     // The sample page, in an ordinary tab: a download.
     const url = URL.createObjectURL(
@@ -1264,7 +1329,7 @@ async function importBackup(file) {
           ? `, moves ${plural(backup.folded.size, "item")} to “More options”`
           : ""
       }${backup.orders.size ? `, restores custom order for ${plural(backup.orders.size, "menu")}` : ""}${
-        backup.options.size ? " and sets the appearance options" : ""
+        backup.options.size ? " and sets the Calmer Zen options" : ""
       }.`,
       "Import",
     ))
@@ -1298,7 +1363,7 @@ async function importBackup(file) {
     `Imported ${plural(hidden.size, "hidden item")}${
       folded.size ? `, ${plural(folded.size, "folded item")}` : ""
     }${orders.size ? `, custom order for ${plural(orders.size, "menu")}` : ""}${
-      backup.options.size ? " and the appearance settings" : ""
+      backup.options.size ? " and the Calmer Zen settings" : ""
     }.`,
   );
 }
@@ -1320,6 +1385,14 @@ backupFile.addEventListener("change", () => {
 });
 
 /* ---------- page ---------- */
+
+for (const link of document.querySelectorAll(".section-links [data-section]")) {
+  link.addEventListener("click", () => {
+    const heading = document.getElementById(link.dataset.section);
+    heading.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
+  });
+}
 
 function render({ focusKey } = {}) {
   const menu = currentMenu();
@@ -1427,8 +1500,8 @@ document.getElementById("suggest-apply").addEventListener("click", () => {
 // Changes made elsewhere (another settings tab, a backup restored by hand).
 prefs.observe(
   [
-    "uc.hidecontext.",
-    "uc.fixcontext.",
+    "uc.calmerzen.hidecontext.",
+    "uc.calmerzen.fixcontext.",
     "widget.macos.native-context-menus",
     "zen.library.enabled",
   ],
@@ -1456,7 +1529,7 @@ prefs.observe(
       // These options change data the live catalog derives from the menu.
       if (
         name === Z.PREF_ICON_PACK ||
-        name === "uc.fixcontext.ergonomicsfortabs"
+        name === "uc.calmerzen.fixcontext.ergonomicsfortabs"
       ) {
         refresh();
       } else {

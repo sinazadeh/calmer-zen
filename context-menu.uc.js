@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name           Zen Calmer Context Menu
+// @name           Calmer Zen
 // @description    Hide the options you don't use from Zen's right-click menus, including the ones Zen, other mods and extensions add.
 // @include        main
 // ==/UserScript==
@@ -19,7 +19,7 @@
     .replace(/[?#].*$/, "");
   const SETTINGS_URL = new URL("context-menu/settings.html", SCRIPT_URL).href;
   const SUPPORT_URLS = new Set([
-    "https://github.com/sinazadeh/zen-calmer-context-menu",
+    "https://github.com/sinazadeh/calmer-zen",
     "https://github.com/sponsors/sinazadeh",
   ]);
   const scope = {};
@@ -62,6 +62,44 @@
   };
   const writeHidden = (keys) =>
     Services.prefs.setStringPref(Z.PREF_HIDDEN, Z.serializeHidden(keys));
+
+  function migratePreferenceNames() {
+    const marker = "uc.calmerzen.preferencesMigrated";
+    if (Services.prefs.getBoolPref(marker, false)) {
+      return;
+    }
+    const strings = new Set([
+      Z.PREF_HIDDEN,
+      Z.PREF_FOLDED,
+      Z.PREF_ORDER,
+      Z.PREF_ICON_PACK,
+    ]);
+    let failed = false;
+    for (const [old, current] of Object.entries(Z.RENAMED_PREFS)) {
+      if (
+        !Services.prefs.prefHasUserValue(old) ||
+        Services.prefs.prefHasUserValue(current)
+      ) {
+        continue;
+      }
+      try {
+        if (strings.has(current)) {
+          Services.prefs.setStringPref(
+            current,
+            Services.prefs.getStringPref(old),
+          );
+        } else {
+          Services.prefs.setBoolPref(current, Services.prefs.getBoolPref(old));
+        }
+      } catch (ex) {
+        failed = true;
+        log(`couldn't migrate ${old} to ${current}`, ex);
+      }
+    }
+    if (!failed) {
+      Services.prefs.setBoolPref(marker, true);
+    }
+  }
 
   // The "Hide ..." options of earlier versions become hidden items, once.
   function migrateLegacyPrefs() {
@@ -307,7 +345,7 @@
     layout.arrangedOrder = inShownOrder(popup);
     if (
       root.id === "tabContextMenu" &&
-      Services.prefs.getBoolPref("uc.fixcontext.tabactions", false)
+      Services.prefs.getBoolPref("uc.calmerzen.fixcontext.tabactions", false)
     ) {
       addTabActions(popup, layout);
     }
@@ -576,8 +614,11 @@
   // menu. Any menu, not just the managed ones: the icons are in all of them.
   function tintIcons(popup) {
     if (
-      !Services.prefs.getBoolPref("uc.fixcontext.restoreicons", false) &&
-      !Services.prefs.getBoolPref("uc.fixcontext.tabactions", false)
+      !Services.prefs.getBoolPref(
+        "uc.calmerzen.fixcontext.restoreicons",
+        false,
+      ) &&
+      !Services.prefs.getBoolPref("uc.calmerzen.fixcontext.tabactions", false)
     ) {
       return;
     }
@@ -1214,7 +1255,7 @@
       hook.open = function (pane) {
         const top = Services.wm.getMostRecentWindow("navigator:browser");
         const open = hook.windows.get(top);
-        if (open && isOn("uc.fixcontext.zensettingsintab")) {
+        if (open && isOn("uc.calmerzen.fixcontext.zensettingsintab")) {
           return open(pane);
         }
         return original.apply(this, arguments);
@@ -1287,7 +1328,7 @@
         !unloaded &&
         !pane &&
         !options?.urlParams &&
-        isOn("uc.fixcontext.settingsintab")
+        isOn("uc.calmerzen.fixcontext.settingsintab")
       ) {
         pane = "paneGeneral";
       }
@@ -1321,7 +1362,7 @@
     return true;
   }
 
-  // "Customize Context Menus…" in the sidebar's and toolbars' menu, under
+  // "Calmer Zen Settings…" in the sidebar's and toolbars' menu, under
   // "Customize Toolbar…". It's a menu item like any other, so it can be
   // hidden too; the settings button in Sine still opens the page.
   function addMenuItem() {
@@ -1331,7 +1372,7 @@
     }
     const item = document.createXULElement("menuitem");
     item.id = "toolbar-context-zcm-settings";
-    item.setAttribute("label", "Customize Context Menus…");
+    item.setAttribute("label", "Calmer Zen Settings…");
     item.addEventListener("command", openSettings);
     const anchor = document.getElementById("toolbar-context-customize");
     if (anchor?.parentElement === menu) {
@@ -1348,7 +1389,7 @@
     if (
       e.button === 0 &&
       e.target.closest?.("#category-zen-settings") &&
-      isOn("uc.fixcontext.zenlinkintab") &&
+      isOn("uc.calmerzen.fixcontext.zenlinkintab") &&
       openZenSettingsTab
     ) {
       e.preventDefault();
@@ -1387,6 +1428,7 @@
   /* ---------- wiring ---------- */
 
   function init() {
+    migratePreferenceNames();
     setDefaultPrefs();
     migrateLegacyPrefs();
     readHidden();

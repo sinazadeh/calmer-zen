@@ -147,7 +147,7 @@ async function loadScript(marionette) {
        Services.io.newURI(root + "theme.json"),
        [["content", "zen-context-menu-check", "./"]],
      );
-     Services.prefs.setStringPref("uc.hidecontext.items", "[]");
+     Services.prefs.setStringPref("uc.calmerzen.hidecontext.items", "[]");
      Services.prefs.setBoolPref("uc.hidecontext.reloadtab", true);
      Services.scriptloader.loadSubScriptWithOptions(
        "chrome://zen-context-menu-check/content/context-menu.uc.js",
@@ -155,7 +155,7 @@ async function loadScript(marionette) {
      );
      const migrated =
        !Services.prefs.prefHasUserValue("uc.hidecontext.reloadtab") &&
-       JSON.parse(Services.prefs.getStringPref("uc.hidecontext.items"))
+       JSON.parse(Services.prefs.getStringPref("uc.calmerzen.hidecontext.items"))
          .includes("#context_reloadTab");
      return { loaded: !!window.ZenContextMenu, migrated, errors };`,
     [ROOT.href],
@@ -195,12 +195,13 @@ async function main() {
   const only = args.only ? new Set(args.only.split(",")) : null;
   // Options that change how menus look rather than hiding items.
   const appearanceOptions = new Set([
-    "uc.hidecontext.icons",
-    "uc.hidecontext.separators",
+    "uc.calmerzen.hidecontext.icons",
+    "uc.calmerzen.hidecontext.separators",
   ]);
   const hideOptions = options.filter(
     (option) =>
-      option.startsWith("uc.hidecontext.") && (!only || only.has(option)),
+      option.startsWith("uc.calmerzen.hidecontext.") &&
+      (!only || only.has(option)),
   );
 
   let binary = args.zen;
@@ -305,7 +306,7 @@ async function main() {
     for (const option of hideOptions) {
       const targets = extractSelectorTargets(blocks.get(option) ?? "").ids;
       // "Hide unavailable options" hides whatever Zen shows greyed out.
-      const hidesDisabled = option === "uc.hidecontext.disabled";
+      const hidesDisabled = option === "uc.calmerzen.hidecontext.disabled";
       const alone = await check(option, { [option]: true });
       // Appearance options (icons, separators) don't hide items.
       if (!appearanceOptions.has(option)) {
@@ -352,12 +353,12 @@ async function main() {
     // Restored icons.
     if (!only) {
       const iconTargets = extractSelectorTargets(
-        blocks.get("uc.fixcontext.restoreicons") ?? "",
+        blocks.get("uc.calmerzen.fixcontext.restoreicons") ?? "",
       ).ids;
       const run = "restore icons";
       for (const [menu, entries] of await check(run, {
         ...defaults,
-        "uc.fixcontext.restoreicons": true,
+        "uc.calmerzen.fixcontext.restoreicons": true,
       })) {
         const items = (entries ?? []).filter(
           (e) => !e.separator && e.textX !== null,
@@ -409,7 +410,7 @@ async function main() {
       );
       const setHidden = (keys) =>
         marionette.run(
-          `Services.prefs.setStringPref("uc.hidecontext.items", JSON.stringify(arguments[0]));`,
+          `Services.prefs.setStringPref("uc.calmerzen.hidecontext.items", JSON.stringify(arguments[0]));`,
           [keys],
         );
       const compare = (run, baseline, menus, hiding) => {

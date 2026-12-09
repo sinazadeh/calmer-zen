@@ -8,6 +8,23 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-09
+
+### Added
+
+- Clear the startup cache directly from Calmer Zen settings, with confirmation
+  before restarting Zen.
+
+### Changed
+
+- Renamed Zen Calmer Context Menu to Calmer Zen; existing installations,
+  preferences and backups remain compatible.
+- Grouped settings into context menus, sidebar and toolbar, and Library and
+  Settings; renamed the sidebar entry to **Calmer Zen Settings…**.
+- Moved mod preferences to `uc.calmerzen.*`, copying existing user values
+  once and converting older backups on import. CSS-only installs must copy
+  the preferences manually or run the script once.
+
 ## [5.10.0] - 2026-12-09
 
 ### Added

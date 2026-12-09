@@ -27,7 +27,7 @@ items is the item list's job (`zcm-item-list`); don't add options for it.
 
 ## Adding an option
 
-1. A `@media -moz-pref("uc.fixcontext.<name>")` block in `chrome.css`.
+1. A `@media -moz-pref("uc.calmerzen.fixcontext.<name>")` block in `chrome.css`.
 2. An entry in `OPTIONS` in `context-menu/settings.js` (title and one
    sentence). `tests/menus.test.mjs` checks that every CSS preference is
    represented there. Keep `preferences.json` empty.
@@ -35,8 +35,8 @@ items is the item list's job (`zcm-item-list`); don't add options for it.
    sets those on the default branch at startup.
 4. README list and a `CHANGELOG.md` entry.
 
-**Never rename a preference**: the names are shared with the theme store
-version. The old "Hide ..." options live on only in `LEGACY_PREFS`.
+Keep preference names stable. The old "Hide ..." options live on only in
+`LEGACY_PREFS`; the one-time namespace migration is in `zcm-item-list`.
 
 ## Invariants
 
@@ -80,8 +80,8 @@ version. The old "Hide ..." options live on only in `LEGACY_PREFS`.
 
 Options that style the same thing differently are alternatives
 (`EXCLUSIVE_OPTIONS` in `menus.js`): hide/restore icons, hide/faint
-separators, accent/gradient. They stay separate boolean preferences (names
-are shared with the theme store version; never merge them into a new one),
+separators, accent/gradient. They stay separate boolean preferences (never
+merge them into a new one),
 but:
 
 - the settings page shows each group as one choice (`choices` with a
@@ -99,7 +99,7 @@ icons) take `needs` on the settings page, which dims them otherwise.
 
 ## Icon styles
 
-`uc.fixcontext.iconpack` (`zen`, `fluent` or `zenui`) picks the icons of
+`uc.calmerzen.fixcontext.iconpack` (`zen`, `fluent` or `zenui`) picks the icons of
 "Icons for every option" and the quick actions; the Fluent and ZenUI style
 sheets are generated (`node scripts/build_icon_packs.mjs`, and the tests fail
 until you run it). Read [icon-styles.md](references/icon-styles.md) before
@@ -107,12 +107,12 @@ changing `packs.json`, the sheets or how the script loads them.
 
 ## Options the script helps
 
-- **Quick actions** (`uc.fixcontext.tabactions`): the script moves Reload,
+- **Quick actions** (`uc.calmerzen.fixcontext.tabactions`): the script moves Reload,
   Pin/Unpin, Add to/Remove from Essentials and Bookmark into
   `#calmer-tab-actions` (a `menugroup`, like `#context-navigation`) while
   the tab menu is open; `chrome.css` styles it and sets their icons for
   when restoreicons is off. "No icons" must keep excluding it.
-- **Hide unavailable options** (`uc.hidecontext.disabled`) hides
+- **Hide unavailable options** (`uc.calmerzen.hidecontext.disabled`) hides
   `[disabled]` items in the menus of `MENUS` (a test keeps the list in
   sync). The script retidies separators (its observer watches `disabled`);
   for CSS-only installs, the rule hiding `#context-sep-redo` covers the one

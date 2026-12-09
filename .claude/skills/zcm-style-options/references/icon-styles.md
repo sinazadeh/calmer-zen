@@ -1,6 +1,6 @@
 # Icon styles
 
-`uc.fixcontext.iconpack` (a string: `zen`, `fluent`, `zenui`; a choice on the
+`uc.calmerzen.fixcontext.iconpack` (a string: `zen`, `fluent`, `zenui`; a choice on the
 settings page) picks the icons of "Icons for every option" and the quick
 actions. Zen's are `chrome.css`'s. Fluent and ZenUI come from Context Menu
 Icons by Starry-AXQG (MIT; keep `context-menu/icons/LICENSE` and the README
@@ -12,7 +12,7 @@ credit):
   it uses, each drawn with `context-fill`.
 - `node scripts/build_icon_packs.mjs` writes `<pack>.css`: every icon rule
   of the restoreicons block under `:root` (so it beats `chrome.css`) inside
-  `@media -moz-pref("uc.fixcontext.iconpack", "<pack>")`, with Zen's icon
+  `@media -moz-pref("uc.calmerzen.fixcontext.iconpack", "<pack>")`, with Zen's icon
   where the pack has none. Run it after changing either file;
   `tests/icon_packs.test.mjs` fails until you do. Prettier skips them.
 - The script loads them as `data:` user sheets with **absolute** icon

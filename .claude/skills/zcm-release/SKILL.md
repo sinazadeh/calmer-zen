@@ -15,7 +15,7 @@ description: Releasing a version of Zen Calmer Context Menu - theme.json version
    `## [<version>] - <date>` right below it (the same UTC date), leaving
    `[Unreleased]` empty.
 4. Set the version in the first line of `chrome.css`
-   (`/* Zen Calmer Context Menu v<version>`).
+   (`/* Calmer Zen v<version>`).
 5. Run the checks (`/zcm-check`); `tests/theme.test.mjs` fails if the three
    disagree.
 

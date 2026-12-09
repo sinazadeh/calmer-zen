@@ -21,9 +21,9 @@ import { pathToFileURL } from "node:url";
 
 import { stripComments } from "./css_targets.mjs";
 
-export const ICON_PACK_PREF = "uc.fixcontext.iconpack";
+export const ICON_PACK_PREF = "uc.calmerzen.fixcontext.iconpack";
 
-const OPTION = '@media -moz-pref("uc.fixcontext.restoreicons")';
+const OPTION = '@media -moz-pref("uc.calmerzen.fixcontext.restoreicons")';
 
 /**
  * Splits a selector list at its top-level commas.

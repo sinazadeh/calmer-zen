@@ -12,8 +12,8 @@ description: How Sine and fx-autoconfig load Zen Calmer Context Menu - theme.jso
   `theme.json`'s `id` is `zen-context-menu`; it's deliberately not the theme
   store's UUID, so a store copy and this fork never overwrite each other.
 - The `id` stayed `zen-context-menu` when the mod became Zen Context Menu
-  Enhanced and then Zen Calmer Context Menu (repository
-  `sinazadeh/zen-calmer-context-menu`). Sine keeps an
+  Enhanced, Zen Calmer Context Menu and then Calmer Zen (repository
+  `sinazadeh/calmer-zen`). Sine keeps an
   installed mod's `id` across updates and only new installs read it from
   `theme.json`, so changing it would split users between two ids, and
   `SINE_MOD_ID` in the script (the gear-button hook) can only match one.
@@ -47,7 +47,7 @@ window listeners, the prefs observers (hidden and folded items, the
 alternative options), the progress listener and hooked settings pages,
 hidden items in open menus (`restore`) and moved ones (`unarrange`: quick
 actions, "More options"), the icon styles' style sheets, the quick actions'
-tooltip, and the "Customize Context Menus…" item. Work that finishes after
+tooltip, and the "Calmer Zen Settings…" item. Work that finishes after
 an `await` checks `unloaded` first (`loadIconPacks`). The script also
 unloads a previous copy in the same window before starting, in case it's
 loaded twice.
@@ -73,18 +73,18 @@ if Context Menu Icons' repository goes away.
 
 ## Opening the settings
 
-- "Customize Context Menus…" goes after "Customize Toolbar…" in
+- "Calmer Zen Settings…" goes after "Customize Toolbar…" in
   `#toolbar-context-menu` (right-click the sidebar's empty space).
 - The gear button on the mod's card in Sine (`.sineItemConfigureButton`
   inside `.sineItem[mod-id="zen-context-menu"]`, in about:preferences)
   opens the page instead of Sine's options box; the script hooks every
   about:preferences/about:settings page through a tabs progress listener.
-- Browser settings has three exclusive choices. `uc.fixcontext.settingsintab`
+- Browser settings has three exclusive choices. `uc.calmerzen.fixcontext.settingsintab`
   keeps the existing classic `about:preferences` behavior;
-  `uc.fixcontext.zensettingsintab` opens Zen's settings window URL in a tab.
+  `uc.calmerzen.fixcontext.zensettingsintab` opens Zen's settings window URL in a tab.
   The shared `ZenSettings.open` hook follows the active browser window,
   reuses its settings tab, and is restored after the last window unloads.
-- `uc.fixcontext.zenlinkintab` separately redirects the Zen Settings link
+- `uc.calmerzen.fixcontext.zenlinkintab` separately redirects the Zen Settings link
   inside `about:preferences` to that tab, without changing the Settings
   command's choice. Its click listener shares the Sine gear hook and unloads
   with it.

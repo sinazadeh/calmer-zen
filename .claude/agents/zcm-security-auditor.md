@@ -31,8 +31,8 @@ uncommitted changes. Read `AGENTS.md` and
   (`withoutSelection` for labels, `keyQuotesSelection` for keys made from
   one); nothing should log or send page content, URLs or
   labels elsewhere.
-- **Files and prefs.** `zen-context-menu.json`, `uc.hidecontext.items`,
-  `uc.hidecontext.folded` and `uc.fixcontext.iconpack` can be edited by
+- **Files and prefs.** `zen-context-menu.json`, `uc.calmerzen.hidecontext.items`,
+  `uc.calmerzen.hidecontext.folded` and `uc.calmerzen.fixcontext.iconpack` can be edited by
   hand: they must be validated on read (`cleanData`, `parseHidden`, the
   icon style checked against `ICON_PACKS` before it names a file), and a
   bad value must not break menus. Backups are untrusted files:

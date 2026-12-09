@@ -84,7 +84,9 @@ test("hiding unavailable options covers the menus the settings page lists", asyn
     `${await read(new URL("../context-menu/menus.js", import.meta.url), "utf8")}; ZenContextMenuShared`,
     {},
   );
-  const start = code.indexOf('@media -moz-pref("uc.hidecontext.disabled")');
+  const start = code.indexOf(
+    '@media -moz-pref("uc.calmerzen.hidecontext.disabled")',
+  );
   assert.ok(start >= 0);
   const block = code.slice(start, code.indexOf("[disabled]", start));
   const menus = [...block.matchAll(/#([\w-]+)/g)].map((m) => m[1]);
@@ -103,7 +105,7 @@ test("an alternative option only applies while the one it gives way to is off", 
   for (const [first, ...others] of Z.EXCLUSIVE_OPTIONS) {
     for (const pref of others) {
       // Browser settings are handled by the script, not CSS.
-      if (pref === "uc.fixcontext.zensettingsintab") continue;
+      if (pref === "uc.calmerzen.fixcontext.zensettingsintab") continue;
       const media = code.match(
         new RegExp(
           `@media -moz-pref\\("${pref.replaceAll(".", "\\.")}"\\)[^{]*\\{`,

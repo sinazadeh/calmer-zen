@@ -83,6 +83,7 @@ input {
 
 .intro .startup-cache-note {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   width: fit-content;
@@ -105,9 +106,8 @@ input {
   stroke-width: 1.4;
 }
 
-.startup-cache-note a {
-  color: var(--text);
-  font-weight: 700;
+#startup-cache-status {
+  color: var(--danger);
 }
 
 .intro .support-line {
@@ -163,6 +163,13 @@ input {
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -194,6 +201,9 @@ input {
 }
 .small {
   font-size: 12px;
+}
+.section-intro {
+  margin: 0 0 20px;
 }
 
 /* ---------- menu tabs ---------- */

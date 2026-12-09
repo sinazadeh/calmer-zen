@@ -1,4 +1,4 @@
-// The menus Zen Calmer Context Menu manages, and the logic shared by the
+// The menus Calmer Zen manages, and the logic shared by the
 // script that runs in the browser window (context-menu.uc.js) and the settings
 // page. Plain data and pure functions only: it's also loaded by the unit tests
 // in Node.
@@ -282,13 +282,14 @@ var ZenContextMenuShared = (() => {
     "#context-viewsource-goToLine": "Go to Line…",
     "#context-viewsource-wrapLongLines": "Wrap Long Lines",
     "#context-viewsource-highlightSyntax": "Syntax Highlighting",
+    "#toolbar-context-zcm-settings": "Calmer Zen Settings…",
   };
 
   /** Mods known to add menu items, recognized by their items' ids. */
   const MODS = [
     { name: "Second Sidebar", ids: /webpanel$|^context_sb2-/ },
     { name: "Tab Groups", ids: /^context_zsg-|^zsg-/ },
-    { name: "Calmer Context Menu", ids: /^toolbar-context-zcm-/ },
+    { name: "Calmer Zen", ids: /^toolbar-context-zcm-/ },
   ];
 
   /**
@@ -389,6 +390,37 @@ var ZenContextMenuShared = (() => {
     "uc.hidecontext.navigation": ["#context-navigation"],
   };
 
+  // The older per-item Hide switches above are migrated separately.
+  const RENAMED_PREFS = Object.fromEntries(
+    [
+      "uc.hidecontext.items",
+      "uc.hidecontext.folded",
+      "uc.hidecontext.order",
+      "uc.hidecontext.copylink",
+      "uc.hidecontext.disabled",
+      "uc.hidecontext.icons",
+      "uc.hidecontext.separators",
+      "uc.fixcontext.ergonomicsfortabs",
+      "uc.fixcontext.tabactions",
+      "uc.fixcontext.restoreicons",
+      "uc.fixcontext.iconpack",
+      "uc.fixcontext.grayscaleicons",
+      "uc.fixcontext.faintseparators",
+      "uc.fixcontext.applyzengradient",
+      "uc.fixcontext.applyzenaccent",
+      "uc.fixcontext.hideworkspaceindicator",
+      "uc.fixcontext.hideunavailablebackforward",
+      "uc.fixcontext.centerbookmarks",
+      "uc.fixcontext.hidebookmarkicons",
+      "uc.fixcontext.settingsintab",
+      "uc.fixcontext.zensettingsintab",
+      "uc.fixcontext.zenlinkintab",
+    ].map((old) => [old, old.replace(/^uc\./, "uc.calmerzen.")]),
+  );
+  const OLD_PREFS = Object.fromEntries(
+    Object.entries(RENAMED_PREFS).map(([old, current]) => [current, old]),
+  );
+
   /**
    * What Zen Context Menu hid by default before this version: a starting
    * point the settings page offers.
@@ -412,8 +444,8 @@ var ZenContextMenuShared = (() => {
    * these because Sine's preferences file is intentionally empty.
    */
   const DEFAULT_ON = [
-    "uc.fixcontext.ergonomicsfortabs",
-    "uc.hidecontext.copylink",
+    "uc.calmerzen.fixcontext.ergonomicsfortabs",
+    "uc.calmerzen.hidecontext.copylink",
   ];
 
   /**
@@ -427,7 +459,7 @@ var ZenContextMenuShared = (() => {
     { id: "fluent", name: "Fluent" },
     { id: "zenui", name: "ZenUI" },
   ];
-  const PREF_ICON_PACK = "uc.fixcontext.iconpack";
+  const PREF_ICON_PACK = "uc.calmerzen.fixcontext.iconpack";
 
   /**
    * Options that are alternatives to each other, so at most one of each
@@ -439,10 +471,19 @@ var ZenContextMenuShared = (() => {
    * wins. For CSS options, the other blocks only apply while it's off.
    */
   const EXCLUSIVE_OPTIONS = [
-    ["uc.hidecontext.icons", "uc.fixcontext.restoreicons"],
-    ["uc.hidecontext.separators", "uc.fixcontext.faintseparators"],
-    ["uc.fixcontext.applyzenaccent", "uc.fixcontext.applyzengradient"],
-    ["uc.fixcontext.settingsintab", "uc.fixcontext.zensettingsintab"],
+    ["uc.calmerzen.hidecontext.icons", "uc.calmerzen.fixcontext.restoreicons"],
+    [
+      "uc.calmerzen.hidecontext.separators",
+      "uc.calmerzen.fixcontext.faintseparators",
+    ],
+    [
+      "uc.calmerzen.fixcontext.applyzenaccent",
+      "uc.calmerzen.fixcontext.applyzengradient",
+    ],
+    [
+      "uc.calmerzen.fixcontext.settingsintab",
+      "uc.calmerzen.fixcontext.zensettingsintab",
+    ],
   ];
 
   /**
@@ -788,11 +829,10 @@ var ZenContextMenuShared = (() => {
   // A backup file (the settings page's Backup card): the hidden and folded
   // items, custom order and style options. `format` tells it apart from other
   // JSON files; fields added later (`folded`, `order`) are ignored by versions before
-  // them and missing from backups made before them. Raise
-  // BACKUP_VERSION only when the shape changes in a way older versions would
-  // misread, since they refuse newer backups.
+  // them and missing from backups made before them. Version 2 uses renamed
+  // option preferences, which older versions must not silently ignore.
   const BACKUP_FORMAT = "calmer-context-menu-backup";
-  const BACKUP_VERSION = 1;
+  const BACKUP_VERSION = 2;
   // Real backups are a few kilobytes; these bound what an import reads.
   const BACKUP_MAX_LENGTH = 1024 * 1024;
   const BACKUP_MAX_KEY_LENGTH = 1000;
@@ -856,7 +896,7 @@ var ZenContextMenuShared = (() => {
       Array.isArray(data) ||
       data.format !== BACKUP_FORMAT
     ) {
-      throw new Error("This file isn't a Calmer Context Menu backup.");
+      throw new Error("This file isn't a Calmer Zen backup.");
     }
     if (!Number.isInteger(data.version) || data.version < 1) {
       throw new Error("This backup has no version.");
@@ -897,13 +937,23 @@ var ZenContextMenuShared = (() => {
         : {};
     const options = new Map();
     for (const pref of optionPrefs) {
-      if (Object.hasOwn(values, pref) && typeof values[pref] === "boolean") {
-        options.set(pref, values[pref]);
+      const source = Object.hasOwn(values, pref) ? pref : OLD_PREFS[pref];
+      if (
+        source &&
+        Object.hasOwn(values, source) &&
+        typeof values[source] === "boolean"
+      ) {
+        options.set(pref, values[source]);
       }
     }
     for (const [pref, allowed] of Object.entries(choices)) {
-      if (Object.hasOwn(values, pref) && allowed.includes(values[pref])) {
-        options.set(pref, values[pref]);
+      const source = Object.hasOwn(values, pref) ? pref : OLD_PREFS[pref];
+      if (
+        source &&
+        Object.hasOwn(values, source) &&
+        allowed.includes(values[source])
+      ) {
+        options.set(pref, values[source]);
       }
     }
     return { hidden, folded, orders, options };
@@ -915,15 +965,16 @@ var ZenContextMenuShared = (() => {
     LABELS,
     MODS,
     LEGACY_PREFS,
+    RENAMED_PREFS,
     SUGGESTED,
     DEFAULT_ON,
     ICON_PACKS,
     PREF_ICON_PACK,
     EXCLUSIVE_OPTIONS,
     conflictingOptions,
-    PREF_HIDDEN: "uc.hidecontext.items",
-    PREF_FOLDED: "uc.hidecontext.folded",
-    PREF_ORDER: "uc.hidecontext.order",
+    PREF_HIDDEN: "uc.calmerzen.hidecontext.items",
+    PREF_FOLDED: "uc.calmerzen.hidecontext.folded",
+    PREF_ORDER: "uc.calmerzen.hidecontext.order",
     widgetId,
     itemKey,
     canonicalKey,

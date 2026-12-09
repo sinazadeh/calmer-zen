@@ -74,10 +74,10 @@ test("the settings page links to the project and its configured sponsor", async 
   assert.match(browserScript, /window\.openTrustedLinkIn\(url, "tab"/);
 });
 
-test("the settings page recommends clearing the startup cache after updates", async () => {
+test("the startup cache action is disabled until the page runs in Zen", async () => {
   const settings = await read("context-menu/settings.html");
   assert.match(settings, /clear the startup cache/i);
-  assert.match(settings, /<a href="about:support">about:support<\/a>/);
+  assert.match(settings, /id="clear-startup-cache"[^>]*disabled/);
   assert.ok(
     settings.indexOf('class="startup-cache-note"') >
       settings.indexOf('class="support-line"'),
@@ -96,9 +96,7 @@ test("the version matches the changelog and chrome.css", async () => {
   const css = await read("chrome.css");
   assert.match(
     css.split("\n")[0],
-    new RegExp(
-      `^/\\* Zen Calmer Context Menu v${theme.version.replaceAll(".", "\\.")}\\b`,
-    ),
+    new RegExp(`^/\\* Calmer Zen v${theme.version.replaceAll(".", "\\.")}\\b`),
   );
 });
 

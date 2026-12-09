@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Context Menu settings</title>
+    <title>Calmer Zen settings</title>
     <link rel="stylesheet" href="settings.css" />
     <script src="menus.js"></script>
     <script src="settings.js" defer></script>
@@ -11,17 +11,16 @@
   <body>
     <main class="page">
       <header class="intro">
-        <h1>Context Menu</h1>
+        <h1>Calmer Zen</h1>
         <p>
-          Switch off the options you never use. Everything in Zen's right-click
-          menus is listed here, including what Zen, your other mods and your
-          extensions add. Changes apply the next time you open a menu.
+          Make Zen your own: customize right-click menus, the sidebar and
+          toolbar, and how the Library and Settings open.
         </p>
         <p class="support-line">
           <span>Finding this useful?</span>
           <a
             class="support-link star"
-            href="https://github.com/sinazadeh/zen-calmer-context-menu"
+            href="https://github.com/sinazadeh/calmer-zen"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -52,20 +51,72 @@
             <path d="M8 7.3v4M8 4.9v.1" />
           </svg>
           <span>
-            It's recommended to clear the startup cache after each update from
-            <a href="about:support">about:support</a>.
+            It's recommended to clear the startup cache after each update.
           </span>
+          <button
+            id="clear-startup-cache"
+            class="button subtle"
+            type="button"
+            disabled
+          >
+            Clear startup cache…
+          </button>
+          <span id="startup-cache-status" role="alert"></span>
         </p>
       </header>
 
       <p id="sample-note" class="banner" hidden>
         This is sample data. Open this page from Zen (right-click an empty part
-        of the sidebar → <b>Customize Context Menus…</b>) to change your menus.
+        of the sidebar → <b>Calmer Zen Settings…</b>) to change your settings.
       </p>
+
+      <nav class="section-links" aria-label="Settings sections">
+        <button
+          class="button subtle"
+          type="button"
+          data-section="menus-heading"
+        >
+          Context menus
+        </button>
+        <button
+          class="button subtle"
+          type="button"
+          data-section="appearance-heading"
+        >
+          Menu appearance
+        </button>
+        <button
+          class="button subtle"
+          type="button"
+          data-section="sidebar-heading"
+        >
+          Sidebar and toolbar
+        </button>
+        <button
+          class="button subtle"
+          type="button"
+          data-section="browser-heading"
+        >
+          Library and Settings
+        </button>
+        <button
+          class="button subtle"
+          type="button"
+          data-section="backup-heading"
+        >
+          Backup
+        </button>
+      </nav>
 
       <div class="layout">
         <div class="column">
           <section class="card">
+            <h2 id="menus-heading" tabindex="-1">Context menus</h2>
+            <p class="muted section-intro">
+              Choose what appears in each right-click menu, including items
+              added by Zen, other mods and extensions. Changes apply the next
+              time you open a menu.
+            </p>
             <nav
               id="menu-tabs"
               class="menu-tabs"
@@ -135,16 +186,28 @@
           </section>
 
           <section class="card">
-            <h2>Appearance</h2>
+            <h2 id="appearance-heading" tabindex="-1">
+              Context menu appearance
+            </h2>
             <div id="options" class="options"></div>
           </section>
 
           <section class="card">
-            <h2>Backup</h2>
+            <h2 id="sidebar-heading" tabindex="-1">Sidebar and toolbar</h2>
+            <div id="browser-appearance-options" class="options"></div>
+          </section>
+
+          <section class="card">
+            <h2 id="browser-heading" tabindex="-1">Library and Settings</h2>
+            <div id="browser-behavior-options" class="options"></div>
+          </section>
+
+          <section class="card">
+            <h2 id="backup-heading" tabindex="-1">Backup</h2>
             <p class="muted">
-              Save the options you've hidden, moved or reordered and your
-              appearance settings to a file, to restore them later or in another
-              profile.
+              Save hidden, moved and reordered items and mod preferences to a
+              file. Browser preferences, including the Library and macOS menu
+              switches, stay with this profile.
             </p>
             <div class="backup-actions">
               <button id="backup-export" class="button" type="button">
@@ -166,7 +229,7 @@
 
         <aside class="preview-wrap">
           <div class="preview-head">
-            <span class="preview-label">Preview</span>
+            <span class="preview-label">Context menu preview</span>
             <span id="preview-count" class="muted small"></span>
           </div>
           <div

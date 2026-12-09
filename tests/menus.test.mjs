@@ -89,6 +89,10 @@ test("sourceOf recognizes Zen's and mods' items", () => {
     "Second Sidebar",
   );
   assert.equal(Z.sourceOf({ id: "context_zsg-settings" }), "Tab Groups");
+  assert.equal(
+    Z.sourceOf({ id: "toolbar-context-zcm-settings" }),
+    "Calmer Zen",
+  );
   assert.equal(Z.sourceOf({ id: "context_pinTab" }), null);
 });
 
@@ -232,8 +236,8 @@ test("the old Hide options are gone from chrome.css", () => {
 
 test("DEFAULT_ON keeps the intended style defaults", () => {
   assert.deepEqual(plain(Z.DEFAULT_ON), [
-    "uc.fixcontext.ergonomicsfortabs",
-    "uc.hidecontext.copylink",
+    "uc.calmerzen.fixcontext.ergonomicsfortabs",
+    "uc.calmerzen.hidecontext.copylink",
   ]);
 });
 
@@ -247,6 +251,17 @@ test("the settings page shows every style option", async () => {
   }
   assert.ok(shown.has(Z.PREF_ICON_PACK));
   assert.ok(shown.has("widget.macos.native-context-menus"));
+});
+
+test("the preference migration covers every mod setting", async () => {
+  const settings = await read("context-menu/settings.js");
+  const shown = [...settings.matchAll(/pref: "(uc\.calmerzen\.[^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  const migrated = new Set(Object.values(Z.RENAMED_PREFS));
+  for (const pref of [...shown, Z.PREF_HIDDEN, Z.PREF_FOLDED, Z.PREF_ORDER]) {
+    assert.ok(migrated.has(pref), `${pref} has no migration`);
+  }
 });
 
 test("menus and sections are listed once", () => {
@@ -303,25 +318,62 @@ test("a backup restores the hidden items and style options it saved", () => {
   const text = Z.makeBackup(
     new Set(["#context_reloadTab", "#context-selectall"]),
     {
-      "uc.hidecontext.separators": true,
-      "uc.fixcontext.ergonomicsfortabs": false,
+      "uc.calmerzen.hidecontext.separators": true,
+      "uc.calmerzen.fixcontext.ergonomicsfortabs": false,
     },
     new Date("2026-10-17T12:00:00Z"),
   );
   const data = JSON.parse(text);
   assert.equal(data.format, "calmer-context-menu-backup");
-  assert.equal(data.version, 1);
+  assert.equal(data.version, 2);
   assert.equal(data.exportedAt, "2026-10-17T12:00:00.000Z");
   assert.deepEqual(data.hidden, ["#context-selectall", "#context_reloadTab"]);
 
   const backup = Z.parseBackup(text, [
-    "uc.hidecontext.separators",
-    "uc.fixcontext.ergonomicsfortabs",
+    "uc.calmerzen.hidecontext.separators",
+    "uc.calmerzen.fixcontext.ergonomicsfortabs",
   ]);
   assert.deepEqual([...backup.hidden].sort(), data.hidden);
   assert.deepEqual(Object.fromEntries(backup.options), {
-    "uc.hidecontext.separators": true,
-    "uc.fixcontext.ergonomicsfortabs": false,
+    "uc.calmerzen.hidecontext.separators": true,
+    "uc.calmerzen.fixcontext.ergonomicsfortabs": false,
+  });
+});
+
+test("old backups convert options, preserving choices and preferring new names", () => {
+  const backup = Z.parseBackup(
+    JSON.stringify({
+      format: "calmer-context-menu-backup",
+      version: 1,
+      hidden: ["#context_reloadTab"],
+      folded: ["#context-savepage"],
+      order: { tabContextMenu: ["#context_pinTab", "#context_reloadTab"] },
+      options: {
+        "uc.fixcontext.ergonomicsfortabs": false,
+        "uc.hidecontext.icons": true,
+        "uc.fixcontext.iconpack": "fluent",
+        "uc.fixcontext.centerbookmarks": true,
+        "uc.calmerzen.fixcontext.centerbookmarks": false,
+        "uc.fixcontext.unknown": true,
+      },
+    }),
+    [
+      "uc.calmerzen.fixcontext.ergonomicsfortabs",
+      "uc.calmerzen.hidecontext.icons",
+      "uc.calmerzen.fixcontext.centerbookmarks",
+    ],
+    { "uc.calmerzen.fixcontext.iconpack": ["zen", "fluent", "zenui"] },
+  );
+  assert.deepEqual([...backup.hidden], ["#context_reloadTab"]);
+  assert.deepEqual([...backup.folded], ["#context-savepage"]);
+  assert.deepEqual(plain([...backup.orders]), [
+    ["tabContextMenu", ["#context_pinTab", "#context_reloadTab"]],
+  ]);
+  assert.deepEqual(Object.fromEntries(backup.options), {
+    "uc.calmerzen.fixcontext.ergonomicsfortabs": false,
+    "uc.calmerzen.hidecontext.icons": true,
+    "uc.calmerzen.fixcontext.centerbookmarks": false,
+    "uc.calmerzen.fixcontext.iconpack": "fluent",
   });
 });
 
@@ -331,20 +383,20 @@ test("a backup only sets what it's expected to", () => {
     version: 1,
     hidden: ["#context_unpinTab", 42, "", null, "x".repeat(1001), "#a"],
     options: {
-      "uc.hidecontext.separators": "yes",
-      "uc.hidecontext.icons": true,
+      "uc.calmerzen.hidecontext.separators": "yes",
+      "uc.calmerzen.hidecontext.icons": true,
       "browser.startup.homepage": true,
       "widget.macos.native-context-menus": false,
     },
   });
   const backup = Z.parseBackup(text, [
-    "uc.hidecontext.separators",
-    "uc.hidecontext.icons",
+    "uc.calmerzen.hidecontext.separators",
+    "uc.calmerzen.hidecontext.icons",
   ]);
   // Aliases become the item whose switch they follow.
   assert.deepEqual([...backup.hidden].sort(), ["#a", "#context_pinTab"]);
   assert.deepEqual(Object.fromEntries(backup.options), {
-    "uc.hidecontext.icons": true,
+    "uc.calmerzen.hidecontext.icons": true,
   });
   // No options at all is fine.
   const noOptions = Z.parseBackup(
@@ -353,7 +405,7 @@ test("a backup only sets what it's expected to", () => {
       version: 1,
       hidden: [],
     }),
-    ["uc.hidecontext.icons"],
+    ["uc.calmerzen.hidecontext.icons"],
   );
   assert.equal(noOptions.options.size, 0);
 });
@@ -368,12 +420,12 @@ test("anything but a backup this version can read is refused", () => {
     });
   const refused = [
     ["not json", /isn't JSON/],
-    ["[]", /isn't a Calmer Context Menu backup/],
-    ["null", /isn't a Calmer Context Menu backup/],
-    [backup({ format: "something-else" }), /isn't a Calmer Context Menu/],
+    ["[]", /isn't a Calmer Zen backup/],
+    ["null", /isn't a Calmer Zen backup/],
+    [backup({ format: "something-else" }), /isn't a Calmer Zen/],
     [backup({ version: undefined }), /no version/],
     [backup({ version: "1" }), /no version/],
-    [backup({ version: 2 }), /newer version/],
+    [backup({ version: 3 }), /newer version/],
     [backup({ hidden: "#context_pinTab" }), /damaged/],
     [backup({ hidden: new Array(10001).fill("#a") }), /damaged/],
     [" ".repeat(Z.BACKUP_MAX_LENGTH + 1), /too big/],
@@ -386,7 +438,10 @@ test("anything but a backup this version can read is refused", () => {
 test("a backup keeps the folded items and the icon style", () => {
   const text = Z.makeBackup(
     ["#context_reloadTab"],
-    { "uc.fixcontext.iconpack": "fluent", "uc.hidecontext.icons": true },
+    {
+      "uc.calmerzen.fixcontext.iconpack": "fluent",
+      "uc.calmerzen.hidecontext.icons": true,
+    },
     new Date("2026-10-17T12:00:00Z"),
     ["#context-savepage", "#context_unpinTab"],
   );
@@ -394,16 +449,22 @@ test("a backup keeps the folded items and the icon style", () => {
     "#context-savepage",
     "#context_unpinTab",
   ]);
-  const choices = { "uc.fixcontext.iconpack": ["zen", "fluent", "zenui"] };
-  const backup = Z.parseBackup(text, ["uc.hidecontext.icons"], choices);
+  const choices = {
+    "uc.calmerzen.fixcontext.iconpack": ["zen", "fluent", "zenui"],
+  };
+  const backup = Z.parseBackup(
+    text,
+    ["uc.calmerzen.hidecontext.icons"],
+    choices,
+  );
   // Aliases become the item whose switch they follow.
   assert.deepEqual([...backup.folded].sort(), [
     "#context-savepage",
     "#context_pinTab",
   ]);
   assert.deepEqual(Object.fromEntries(backup.options), {
-    "uc.fixcontext.iconpack": "fluent",
-    "uc.hidecontext.icons": true,
+    "uc.calmerzen.fixcontext.iconpack": "fluent",
+    "uc.calmerzen.hidecontext.icons": true,
   });
 
   // Only a value from the list, and backups from before folding fold nothing.
@@ -412,7 +473,7 @@ test("a backup keeps the folded items and the icon style", () => {
       format: "calmer-context-menu-backup",
       version: 1,
       hidden: [],
-      options: { "uc.fixcontext.iconpack": "../../evil" },
+      options: { "uc.calmerzen.fixcontext.iconpack": "../../evil" },
     }),
     [],
     choices,
@@ -484,21 +545,24 @@ test("alternative options: the first of a group that's on wins", () => {
     plain(
       Z.conflictingOptions(
         on(
-          "uc.fixcontext.restoreicons",
-          "uc.hidecontext.icons",
-          "uc.fixcontext.faintseparators",
+          "uc.calmerzen.fixcontext.restoreicons",
+          "uc.calmerzen.hidecontext.icons",
+          "uc.calmerzen.fixcontext.faintseparators",
         ),
       ),
     ),
-    ["uc.fixcontext.restoreicons"],
+    ["uc.calmerzen.fixcontext.restoreicons"],
   );
   assert.deepEqual(
     plain(
       Z.conflictingOptions(
-        on("uc.fixcontext.settingsintab", "uc.fixcontext.zensettingsintab"),
+        on(
+          "uc.calmerzen.fixcontext.settingsintab",
+          "uc.calmerzen.fixcontext.zensettingsintab",
+        ),
       ),
     ),
-    ["uc.fixcontext.zensettingsintab"],
+    ["uc.calmerzen.fixcontext.zensettingsintab"],
   );
   for (const group of Z.EXCLUSIVE_OPTIONS) {
     for (const pref of group) {

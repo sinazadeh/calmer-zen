@@ -6,7 +6,7 @@
  * (https://github.com/Starry-AXQG/Context-Menu-Icons), MIT License: see
  * LICENSE in this folder. */
 
-@media -moz-pref("uc.fixcontext.iconpack", "zenui") {
+@media -moz-pref("uc.calmerzen.fixcontext.iconpack", "zenui") {
   :root {
     #context_zenSplitTabs,
     #context-zenSplitLink,

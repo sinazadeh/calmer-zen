@@ -1,4 +1,4 @@
-# Zen Calmer Context Menu
+# Calmer Zen
 
 > [!NOTE]
 > This is a fork of **Zen Context Menu** by [KiKaraage](https://github.com/KiKaraage), from the [Zen theme store](https://zen-browser.app/mods/81fcd6b3-f014-4796-988f-6c3cb3874db8) ([source](https://github.com/zen-browser/theme-store/tree/main/themes/81fcd6b3-f014-4796-988f-6c3cb3874db8), [author's repository](https://github.com/KiKaraage/ZenMods)). This fork keeps it working with current Zen releases (checked against **Zen 1.23.3b**, Firefox 158). Version 5 replaces the long list of "Hide ..." options with a settings page that can hide any item. Compared to v3.1 in the store:
@@ -11,7 +11,7 @@
 >
 > See the [changelog](CHANGELOG.md) for details.
 
-Declutter your right click menus: switch off any option you never use, or tuck it away in a **More options** submenu, from a settings page that lists every item of every menu, including the ones Zen, your other mods and your extensions add. It can also reorder the tab context menu, put its most used actions in a row of buttons, bring back icons (Zen's, Fluent or ZenUI) or give menus your space's colors.
+Calmer Zen (formerly Zen Calmer Context Menu) lets you customize Zen's context menus and other browser UI. Switch off menu items you never use or tuck them away in **More options**, change the sidebar and toolbar, and choose how the Library and Settings work. Existing preferences and installations stay compatible.
 
 ![Settings page](previews/settings.png)
 
@@ -34,12 +34,8 @@ Declutter your right click menus: switch off any option you never use, or tuck i
   - Draw extensions' icons in grays
   - Separators: lines, **faint** lines, or **none**
   - Menu color: your theme's, your space's **gradient**, or its **accent color**, for menus, tab previews and other small pop-ups
-  - Hide the current workspace indicator from the sidebar
-  - Hide the Back and Forward buttons when there is nowhere for them to go
-  - Center bookmarks and folders in the bookmarks toolbar
-  - Hide bookmark and folder icons in the bookmarks toolbar
-  - Disable Zen Library and restore the previous controls after restarting Zen
-  - Open the browser's **Settings** command in a Zen settings tab or an `about:preferences` tab instead of a window
+- **Sidebar and toolbar:** hide the current workspace indicator or unavailable Back and Forward buttons, center bookmarks and folders, or hide their icons.
+- **Library and Settings:** disable Zen Library and restore the previous controls after restarting Zen; choose a Zen Settings window, Zen Settings tab or Firefox Settings tab for the browser's Settings command; and independently open the Zen Settings link in Firefox Settings in a tab.
 
 Coming from version 4 or the theme store version? The "Hide ..." options you had on become hidden items the first time version 5 runs, so your menus stay the way they were.
 
@@ -55,7 +51,7 @@ Use one copy of the mod at a time: if you have **Zen Context Menu** from Zen's m
 2. This mod runs JavaScript, so until it's listed in Sine's store, turn on **Enable installing JS from unofficial sources** in Sine's settings.
 3. In Sine's mod manager, add a mod from a repository and enter:
    ```
-   sinazadeh/zen-calmer-context-menu
+   sinazadeh/calmer-zen
    ```
 4. Restart Zen.
 
@@ -66,42 +62,45 @@ It's recommended to clear the startup cache after each update from `about:suppor
 ### Manually (fx-autoconfig)
 
 1. Set up [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) in Zen.
-2. Download the zip from the [latest release](https://github.com/sinazadeh/zen-calmer-context-menu/releases/latest) and copy `context-menu.uc.js` **and** the `context-menu` folder into your profile's `chrome/JS/` folder (`about:support` → Profile Folder → Open Folder).
+2. Download the zip from the [latest release](https://github.com/sinazadeh/calmer-zen/releases/latest) and copy `context-menu.uc.js` **and** the `context-menu` folder into your profile's `chrome/JS/` folder (`about:support` → Profile Folder → Open Folder).
 3. For the style options, copy `chrome.css` into the `chrome` folder and add `@import "chrome.css";` at the top of `chrome/userChrome.css` (create it if needed), and set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in `about:config`.
 4. In `about:support`, click **Clear startup cache…**, then restart Zen.
 
-Without fx-autoconfig, `chrome.css` on its own still gives you the style options (turn their `uc.fixcontext.*` and `uc.hidecontext.*` preferences on in `about:config`), but not hiding items.
+Without fx-autoconfig, `chrome.css` on its own still gives you the style options (turn their `uc.calmerzen.fixcontext.*` and `uc.calmerzen.hidecontext.*` preferences on in `about:config`), but not hiding items. CSS alone cannot migrate older preferences: run the script once or manually copy your old `uc.fixcontext.*` and `uc.hidecontext.*` values to their matching `uc.calmerzen.*` names.
 
 ### macOS
 
-macOS draws its own context menus, which mods can't restyle. Hiding items works with them too, but the style options need Zen's menus: turn on **Zen's own menus on macOS** under **Appearance** on the settings page (or set `widget.macos.native-context-menus` to `false` in `about:config`), and turn native menus back on before removing the mod.
+macOS draws its own context menus, which mods can't restyle. Hiding items works with them too, but the menu style options need Zen's menus: turn on **Zen's own menus on macOS** under **Context menu appearance** on the settings page (or set `widget.macos.native-context-menus` to `false` in `about:config`), and turn native menus back on before removing the mod.
 
 ## Settings
 
 Open the settings page either way:
 
-- Right-click an empty part of the sidebar (or a toolbar) → **Customize Context Menus…**
-- Click the gear button of **Zen Calmer Context Menu** in Sine's mod list.
+- Right-click an empty part of the sidebar (or a toolbar) → **Calmer Zen Settings…**
+- Click the gear button of **Calmer Zen** in Sine's mod list.
 
-Pick a menu at the top and switch off what you don't use. Changes apply the next time you open the menu, in every window. Not sure where to start? The page offers to hide what version 4 hid by default (Bookmark Tab and Bookmark Link, Reload Tab, Select All Tabs, Close Multiple Tabs, Search in a Private Window, Print Selection and Select All).
+Under **Context menus**, pick a menu and switch off what you don't use. Changes apply the next time you open the menu, in every window. **Context menu appearance**, **Sidebar and toolbar**, and **Library and Settings** group the remaining controls by what they affect. Not sure where to start? The page offers to hide what version 4 hid by default (Bookmark Tab and Bookmark Link, Reload Tab, Select All Tabs, Close Multiple Tabs, Search in a Private Window, Print Selection and Select All).
 
 A few things to know:
 
+- **Clear startup cache…** clears Zen's startup cache and restarts Zen after you confirm. Save your work first.
 - Extensions' items, and a few of Zen's, only exist while their menu is open. Open the menu once and they're listed.
 - Drag the handle beside an item to reorder it within its group. Separators and items Zen has put in another group do not move. Clear the search before dragging; **Reset order** restores the selected menu's default order. Use **All menus** beside the search box to search every menu at once.
 - Items Zen hasn't shown yet are greyed out; in the tab menu they're under **Only in some situations** (pinned tabs, several selected tabs, or Firefox features Zen doesn't use).
-- **Customize Context Menus…** is a menu item like any other, so you can hide it too; Sine's gear button still opens the page.
+- **Calmer Zen Settings…** is a menu item like any other, so you can hide it too; Sine's gear button still opens the page.
 - **More** next to an item (shown when you point at it) moves it into **More options** at the end of its menu; click **In More options** to put it back. The preview shows where it went. Holding <kbd>Shift</kbd> while right-clicking shows the whole menu, for the menus Zen's own interface opens (tabs, sidebar, toolbars, bookmarks); a page's menu is opened by the page's process, which doesn't tell.
-- **Icons**, **Separators** and **Menu color** are one choice each on the settings page. Their underlying `about:config` preferences stay separate (shared with the theme store version), and switching one on switches its alternative off. With `chrome.css` alone, hiding icons or separators wins over restoring or fading them, and the accent color over the gradient.
+- **Icons**, **Separators** and **Menu color** are one choice each on the settings page. Their underlying `about:config` preferences stay separate, and switching one on switches its alternative off. With `chrome.css` alone, hiding icons or separators wins over restoring or fading them, and the accent color over the gradient.
 - **Icon style** picks Zen's icons, Fluent or ZenUI for restored icons and the quick actions; the list shows the picked style's icons. It's dimmed, with a note saying why, while neither is on, and so is **Gray extension icons** with no icons.
-- **Backup** saves the items you've hidden or moved to **More options**, your custom item order and the mod's **Appearance** settings to a file (**Export settings…**), and puts them back from one (**Import settings…**), for instance in another profile or after reinstalling. Importing replaces your current choices, after asking. The Library and macOS menu switches use browser preferences that stay with the profile.
+- **Backup** saves the items you've hidden or moved to **More options**, your custom item order and the mod's preferences to a file (**Export settings…**), and puts them back from one (**Import settings…**), for instance in another profile or after reinstalling. Old backups are converted on import; backups exported by Calmer Zen require a version that supports the new preference names. Importing replaces your current choices, after asking. The Library and macOS menu switches use browser preferences that stay with the profile.
 - **Disable Zen Library** sets `zen.library.enabled` to `false`. Restart Zen after changing it. Under **Browser settings**, choose **Zen Settings (Tab)** for Zen's new settings in a tab, **Firefox Settings** for `about:preferences`, or **Zen Settings (Window)** for Zen's default. The tab choices take effect immediately and require the mod's script; existing choices are preserved.
 - **Open the Zen Settings link in a tab** separately controls the Zen Settings link in Firefox Settings. Turn it on to open that link in a tab even when the Settings command opens Firefox Settings; it does not change the Settings command itself.
-- The hidden items are saved in `uc.hidecontext.items`, the ones in **More options** in `uc.hidecontext.folded`, and custom order in `uc.hidecontext.order` (JSON in `about:config`); the style options use `uc.hidecontext.*` and `uc.fixcontext.*` switches, and the icon style is in `uc.fixcontext.iconpack` (`zen`, `fluent` or `zenui`). What the menus showed, for the list and the preview, is kept in `zen-context-menu.json` in your profile folder.
+- The hidden items are saved in `uc.calmerzen.hidecontext.items`, the ones in **More options** in `uc.calmerzen.hidecontext.folded`, and custom order in `uc.calmerzen.hidecontext.order` (JSON in `about:config`); the style options use `uc.calmerzen.hidecontext.*` and `uc.calmerzen.fixcontext.*` switches, and the icon style is in `uc.calmerzen.fixcontext.iconpack` (`zen`, `fluent` or `zenui`). What the menus showed, for the list and the preview, is kept in `zen-context-menu.json` in your profile folder.
 
-If an item can't be hidden or an option stops doing anything after a Zen update, please [open an issue](https://github.com/sinazadeh/zen-calmer-context-menu/issues) with your Zen version (`about:support`) and the item or option's name.
+On the first script run after updating, old user preferences are copied to the new names without overwriting existing new values. The old values remain in place, and the copy runs only once.
 
-Finding this useful? [Star the project](https://github.com/sinazadeh/zen-calmer-context-menu) or [sponsor its continued development](https://github.com/sponsors/sinazadeh).
+If an item can't be hidden or an option stops doing anything after a Zen update, please [open an issue](https://github.com/sinazadeh/calmer-zen/issues) with your Zen version (`about:support`) and the item or option's name.
+
+Finding this useful? [Star the project](https://github.com/sinazadeh/calmer-zen) or [sponsor its continued development](https://github.com/sponsors/sinazadeh).
 
 ## Development
 
@@ -109,7 +108,7 @@ There's no build step for the mod itself. `context-menu.uc.js` hides items as me
 
 ## Credits and license
 
-Zen Context Menu was created by [KiKaraage](https://github.com/KiKaraage) ([KiKaraage/ZenMods](https://github.com/KiKaraage/ZenMods)). This fork, Zen Calmer Context Menu, is maintained by [sinazadeh](https://github.com/sinazadeh). Both are released under the [MIT License](LICENSE).
+Zen Context Menu was created by [KiKaraage](https://github.com/KiKaraage) ([KiKaraage/ZenMods](https://github.com/KiKaraage/ZenMods)). This fork, Calmer Zen, is maintained by [sinazadeh](https://github.com/sinazadeh). Both are released under the [MIT License](LICENSE).
 
 The settings page's format (cards with switches and a live preview, opened from the mod's gear button) follows the one [oom333/zen-tab-groups](https://github.com/oom333/zen-tab-groups) made for Tab Groups.
 

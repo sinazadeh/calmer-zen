@@ -1,4 +1,4 @@
-/* Zen Calmer Context Menu v5.10.0
+/* Calmer Zen v6.0.0
  * Declutter your right click menus and hide the options you don't need.
  *
  * This style sheet holds the style options (reordering the tab menu, quick
@@ -12,7 +12,7 @@
  *
  * Originally made by KiKaraage (https://github.com/KiKaraage/ZenMods),
  * MIT License. This fork keeps it working with current Zen releases:
- * https://github.com/sinazadeh/zen-calmer-context-menu
+ * https://github.com/sinazadeh/calmer-zen
  *
  * The Fluent and ZenUI icons, the quick actions, "More options", hiding
  * unavailable options, gray extension icons and faint separators come from
@@ -39,7 +39,7 @@
  *      pinned tab reset options
  * Each group keeps one of the menu's own separators, moved to its edge; the
  * separators that would end up next to another one are hidden. */
-@media -moz-pref("uc.fixcontext.ergonomicsfortabs") {
+@media -moz-pref("uc.calmerzen.fixcontext.ergonomicsfortabs") {
   #tabContextMenu {
     > :is(
       #context_zenSplitTabs,
@@ -116,7 +116,7 @@
  * their names as tooltips. While the menu is open the script moves them into
  * #calmer-tab-actions, a group like the page menu's Back/Forward/Reload row.
  * From Context Menu Icons' "Better Context Menu", by Starry-AXQG. */
-@media -moz-pref("uc.fixcontext.tabactions") {
+@media -moz-pref("uc.calmerzen.fixcontext.tabactions") {
   #calmer-tab-actions {
     order: -999 !important;
     display: flex !important;
@@ -189,7 +189,7 @@
 }
 
 /* Hide all separators */
-@media -moz-pref("uc.hidecontext.separators") {
+@media -moz-pref("uc.calmerzen.hidecontext.separators") {
   menuseparator::before {
     border-top: none !important;
   }
@@ -201,7 +201,7 @@
 /* Faint separators: the lines between groups of options at half strength.
  * An alternative to hiding them (see EXCLUSIVE_OPTIONS in menus.js), which
  * wins when both are on. */
-@media -moz-pref("uc.fixcontext.faintseparators") and (not -moz-pref("uc.hidecontext.separators")) {
+@media -moz-pref("uc.calmerzen.fixcontext.faintseparators") and (not -moz-pref("uc.calmerzen.hidecontext.separators")) {
   menuseparator::before {
     opacity: 0.5 !important;
   }
@@ -210,7 +210,7 @@
 /* Hide the icons in the tab, page, toolbar, bookmark, space and text field
  * context menus (extension items, containers...), except checkboxes, radio
  * buttons and the Back/Forward/Reload/Bookmark and quick action buttons */
-@media -moz-pref("uc.hidecontext.icons") {
+@media -moz-pref("uc.calmerzen.hidecontext.icons") {
   :is(
       #contentAreaContextMenu,
       #tabContextMenu,
@@ -233,7 +233,7 @@
 
 /* Gray extension icons: the icons extensions give their items in menus are
  * drawn in grays, and in color again on the item under the pointer */
-@media -moz-pref("uc.fixcontext.grayscaleicons") {
+@media -moz-pref("uc.calmerzen.fixcontext.grayscaleicons") {
   .webextension-menuitem:not([_moz-menuactive]) > .menu-icon {
     filter: grayscale(1) !important;
     opacity: 0.85 !important;
@@ -245,7 +245,7 @@
  * it; -moz-element() paints that element into the menu instead. Windows
  * without it (Library, dialogs) keep the regular panel color. An alternative
  * to the space's accent color, which wins when both are on. */
-@media -moz-pref("uc.fixcontext.applyzengradient") and (not -moz-pref("uc.fixcontext.applyzenaccent")) {
+@media -moz-pref("uc.calmerzen.fixcontext.applyzengradient") and (not -moz-pref("uc.calmerzen.fixcontext.applyzenaccent")) {
   menupopup,
   panel {
     --panel-background-color:
@@ -263,7 +263,7 @@
 }
 
 /* Apply the Zen space accent color to menus and panels */
-@media -moz-pref("uc.fixcontext.applyzenaccent") {
+@media -moz-pref("uc.calmerzen.fixcontext.applyzenaccent") {
   menupopup,
   panel {
     --panel-background-color: color-mix(
@@ -276,7 +276,7 @@
 }
 
 /* Hide the current workspace indicator from the sidebar */
-@media -moz-pref("uc.fixcontext.hideworkspaceindicator") {
+@media -moz-pref("uc.calmerzen.fixcontext.hideworkspaceindicator") {
   .zen-current-workspace-indicator {
     display: none !important;
   }
@@ -284,7 +284,7 @@
 
 /* Hide the Back and Forward buttons while each is unavailable, except when
  * the toolbar is being customized */
-@media -moz-pref("uc.fixcontext.hideunavailablebackforward") {
+@media -moz-pref("uc.calmerzen.fixcontext.hideunavailablebackforward") {
   :root:not([customizing]) #back-button[disabled],
   :root:not([customizing]) #forward-button[disabled] {
     display: none !important;
@@ -292,14 +292,14 @@
 }
 
 /* Center the bookmarks and folders in the bookmarks toolbar */
-@media -moz-pref("uc.fixcontext.centerbookmarks") {
+@media -moz-pref("uc.calmerzen.fixcontext.centerbookmarks") {
   #PlacesToolbarItems {
     justify-content: center !important;
   }
 }
 
 /* Hide bookmark and folder icons in the bookmarks toolbar */
-@media -moz-pref("uc.fixcontext.hidebookmarkicons") {
+@media -moz-pref("uc.calmerzen.fixcontext.hidebookmarkicons") {
   #PlacesToolbarItems > .bookmark-item > .toolbarbutton-icon {
     display: none !important;
   }
@@ -309,7 +309,7 @@
  * remove tracking parameters, and hide it when there's nothing to remove.
  * Firefox marks it [disabled] in that case; it never sets disabled="false".
  * Same for "Copy Clean Link to Highlight". */
-@media -moz-pref("uc.hidecontext.copylink") {
+@media -moz-pref("uc.calmerzen.hidecontext.copylink") {
   #contentAreaContextMenu:has(
       > #context-stripOnShareLink:not([hidden], [disabled])
     )
@@ -330,7 +330,7 @@
  * script tidies up the separators around them. Back and Forward stay, so the
  * page menu's buttons don't move, and so do Add to and Remove from
  * Essentials, which Zen greys out when Essentials is full. */
-@media -moz-pref("uc.hidecontext.disabled") {
+@media -moz-pref("uc.calmerzen.hidecontext.disabled") {
   :is(
       #tabContextMenu,
       #contentAreaContextMenu,
@@ -364,9 +364,9 @@
  * an empty slot for alignment. Entries that already have an icon of their own
  * (extensions, bookmarks, containers), checkboxes and radio buttons are left
  * alone. Not every entry has an icon: suggestions are welcome at
- * https://github.com/sinazadeh/zen-calmer-context-menu/issues
+ * https://github.com/sinazadeh/calmer-zen/issues
  * An alternative to hiding icons, which wins when both are on. */
-@media -moz-pref("uc.fixcontext.restoreicons") and (not -moz-pref("uc.hidecontext.icons")) {
+@media -moz-pref("uc.calmerzen.fixcontext.restoreicons") and (not -moz-pref("uc.calmerzen.hidecontext.icons")) {
   /* An empty image by default, and on every entry so a submenu's icon isn't
    * inherited by the entries inside it */
   :where(menu, menuitem) {

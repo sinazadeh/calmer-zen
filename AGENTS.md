@@ -2,7 +2,7 @@
 
 ## Project and runtime
 
-Zen Calmer Context Menu is a mod for [Zen Browser](https://zen-browser.app) that
+Calmer Zen is a mod for [Zen Browser](https://zen-browser.app) that
 hides context menu items, reorders the tab context menu, restores menu icons
 and can tint menus with the current space's colors. It's a fork of
 KiKaraage's mod from the Zen theme store
@@ -19,8 +19,8 @@ It has two parts, with no build step:
 
 - **The item list**: `context-menu.uc.js` runs in every browser window and
   hides the items chosen on the settings page (`context-menu/`), saved in
-  the string preference `uc.hidecontext.items`, moves the ones in
-  `uc.hidecontext.folded` into "More options", and builds the tab menu's
+  the string preference `uc.calmerzen.hidecontext.items`, moves the ones in
+  `uc.calmerzen.hidecontext.folded` into "More options", and builds the tab menu's
   quick actions.
 - **The style options**: `chrome.css`, preferences read with
   `@media -moz-pref("...")` and shown on the settings page; the empty
@@ -76,9 +76,9 @@ command.
 
 ## Conventions for every change
 
-- **Never rename a preference or change how an item's key is made.** Users'
-  choices are saved under them, and the names are shared with the theme
-  store version.
+- **Keep preference names and item keys stable.** Users' choices are saved
+  under them; the one-time Calmer Zen preference migration is documented in
+  `zcm-item-list`.
 - Match items by id, in CSS and in `menus.js`; never by position. Zen and
   Firefox move items between releases.
 - The mod must not change what the user didn't ask for: CSS only inside its

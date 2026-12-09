@@ -1,18 +1,18 @@
 ---
 name: zcm-item-list
-description: How the item list works - context-menu.uc.js hiding items as menus open, item keys, aliases and sections in context-menu/menus.js, what gets recorded for the settings page, and the settings page itself. Use when changing context-menu.uc.js, anything under context-menu/, how items are hidden, keyed, grouped or labelled, or the uc.hidecontext.items preference.
+description: How the item list works - context-menu.uc.js hiding items as menus open, item keys, aliases and sections in context-menu/menus.js, what gets recorded for the settings page, and the settings page itself. Use when changing context-menu.uc.js, anything under context-menu/, how items are hidden, keyed, grouped or labelled, or the uc.calmerzen.hidecontext.items preference.
 ---
 
 # The item list
 
 `context-menu.uc.js` runs in every browser window. It hides the items whose
-keys are in the string preference `uc.hidecontext.items` (a JSON array),
+keys are in the string preference `uc.calmerzen.hidecontext.items` (a JSON array),
 records what menus show, and gives the settings page
 (`context-menu/settings.html`) its data through `window.ZenContextMenu`.
 `context-menu/menus.js` holds what both share: the menus, sections, aliases,
 labels, item keys and separator logic.
 
-Custom top-level item order is saved in `uc.hidecontext.order`, an object from
+Custom top-level item order is saved in `uc.calmerzen.hidecontext.order`, an object from
 menu id to stable item keys. The settings page only lets an item be dragged
 inside its displayed group. At runtime the script rearranges only the slots
 occupied by saved items, leaves separators and new/unsaved items in their
@@ -32,7 +32,17 @@ already-affected window while returning every node for Firefox to clean up.
 their localization id, command or label within their menu
 (`<menu>|l10n:…`). Keys are what users' choices are saved under, so **never
 change how a key is built** for items that already have one, and never
-rename `uc.hidecontext.items`.
+rename `uc.calmerzen.hidecontext.items` again.
+
+## Preference migration
+
+The script copies user values from the former `uc.fixcontext.*` and
+`uc.hidecontext.*` names to `uc.calmerzen.*` before setting defaults. Existing
+new user values win; old values remain, and the migration marker prevents
+repeating the copy. A failed copy is logged and retried on the next startup.
+The older per-item "Hide ..." prefs remain separate in `LEGACY_PREFS`.
+Version 1 backups are converted on import; version 2 exports use the new
+names. CSS-only installs need manual copying or one script run.
 
 Extensions' items are rebuilt each time a menu opens (Firefox's
 `ext-menus.js`), with ids made of the extension's widget id
