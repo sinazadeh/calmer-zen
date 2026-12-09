@@ -8,6 +8,12 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-09
+
+### Changed
+
+- Made the startup-cache button easier to see against its background.
+
 ## [6.0.0] - 2026-12-09
 
 ### Added

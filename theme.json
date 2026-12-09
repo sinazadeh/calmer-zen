@@ -8,11 +8,11 @@
   "preferences": "preferences.json",
   "image": "https://raw.githubusercontent.com/sinazadeh/calmer-zen/main/image.png",
   "author": "sinazadeh",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "tags": ["context menu", "declutter"],
   "fork": ["zen"],
   "createdAt": "2024-10-06",
-  "updatedAt": "2026-12-09T13:39:30Z",
+  "updatedAt": "2026-12-09T14:02:58Z",
   "scripts": {
     "context-menu.uc.js": {
       "include": ["chrome://browser/content/browser.xhtml"]
