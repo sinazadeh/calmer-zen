@@ -8,8 +8,12 @@ const source = await readFile(
   "utf8",
 );
 const hooks = source.slice(
-  source.indexOf("  function hookZenSettings()"),
+  source.indexOf("  let openZenSettingsTab = null;"),
   source.indexOf("  function openSettings()"),
+);
+const clickHook = source.slice(
+  source.indexOf("  function onPreferencesClick(e)"),
+  source.indexOf("  function hookModCard(browser)"),
 );
 const url =
   "chrome://browser/content/zen-components/windows/zen-settings-window.xhtml";
@@ -56,14 +60,18 @@ function setup() {
       },
     };
     const cleanups = [];
-    vm.runInNewContext(`${hooks}\nhookZenSettings(); hookBrowserSettings();`, {
-      window: win,
-      gBrowser,
-      Services: services,
-      cleanups,
-      isOn: (name) => prefs.get(name) ?? false,
-      unloaded: false,
-    });
+    vm.runInNewContext(
+      `${hooks}\n${clickHook}\nhookZenSettings(); hookBrowserSettings(); window.onPreferencesClick = onPreferencesClick;`,
+      {
+        window: win,
+        gBrowser,
+        Services: services,
+        cleanups,
+        SINE_MOD_ID: "zen-context-menu",
+        isOn: (name) => prefs.get(name) ?? false,
+        unloaded: false,
+      },
+    );
     return {
       win,
       gBrowser,
@@ -133,4 +141,44 @@ test("shared hook follows the active browser and survives closing another window
   assert.equal(second.gBrowser.tabs.length, 1);
   second.unload();
   assert.equal(env.settings.open, env.original);
+});
+
+test("the Firefox settings link can open a Zen tab independently of the Settings command", () => {
+  const env = setup();
+  const { win, gBrowser, unload } = env.makeWindow();
+  env.setTop(win);
+  env.prefs.set("uc.fixcontext.settingsintab", true);
+  const event = () => ({
+    button: 0,
+    target: {
+      closest: (selector) =>
+        selector === "#category-zen-settings" ? {} : null,
+    },
+    preventDefault() {
+      this.prevented = true;
+    },
+    stopImmediatePropagation() {
+      this.stopped = true;
+    },
+  });
+  const disabled = event();
+  win.onPreferencesClick(disabled);
+  assert.equal(disabled.prevented, undefined);
+  assert.equal(gBrowser.tabs.length, 0);
+
+  env.prefs.set("uc.fixcontext.zenlinkintab", true);
+  win.openPreferences();
+  assert.deepEqual(env.calls.at(-1), ["paneGeneral", undefined]);
+  assert.equal(env.settings.open(), "window");
+  const enabled = event();
+  win.onPreferencesClick(enabled);
+  assert.equal(enabled.prevented, true);
+  assert.equal(enabled.stopped, true);
+  assert.equal(gBrowser.selectedTab.linkedBrowser.currentURI.spec, url);
+  win.onPreferencesClick(event());
+  assert.equal(gBrowser.tabs.length, 1);
+  unload();
+  const afterUnload = event();
+  win.onPreferencesClick(afterUnload);
+  assert.equal(afterUnload.prevented, undefined);
 });

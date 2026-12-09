@@ -1196,6 +1196,7 @@
 
   /* ---------- opening the settings ---------- */
 
+  let openZenSettingsTab = null;
   function hookZenSettings() {
     if (!("ZenSettings" in window)) {
       return;
@@ -1254,11 +1255,13 @@
       return browser.contentWindow;
     }
     hook.windows.set(window, open);
+    openZenSettingsTab = open;
     function removeHook() {
       for (const [browser, listener] of pending) {
         browser.removeEventListener("load", listener, true);
       }
       pending.clear();
+      openZenSettingsTab = null;
       hook.windows.delete(window);
       if (!hook.windows.size) {
         if (settings.open === hook.open) settings.open = hook.original;
@@ -1339,10 +1342,20 @@
     cleanups.push(() => item.remove());
   }
 
-  // The settings button on this mod's card in Sine opens the settings page
-  // instead of the basic options box.
+  // Hook Sine's gear and the Zen Settings link on Firefox settings pages.
   const hookedWindows = new Set();
-  function onSineClick(e) {
+  function onPreferencesClick(e) {
+    if (
+      e.button === 0 &&
+      e.target.closest?.("#category-zen-settings") &&
+      isOn("uc.fixcontext.zenlinkintab") &&
+      openZenSettingsTab
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openZenSettingsTab();
+      return;
+    }
     const button = e.target.closest?.(".sineItemConfigureButton");
     if (button?.closest(".sineItem")?.getAttribute("mod-id") === SINE_MOD_ID) {
       e.preventDefault();
@@ -1365,7 +1378,7 @@
       return;
     }
     hookedWindows.add(win);
-    win.addEventListener("click", onSineClick, true);
+    win.addEventListener("click", onPreferencesClick, true);
     win.addEventListener("unload", () => hookedWindows.delete(win), {
       once: true,
     });
@@ -1462,7 +1475,7 @@
     cleanups.push(() => {
       gBrowser.removeTabsProgressListener(progressListener);
       for (const win of hookedWindows) {
-        win.removeEventListener("click", onSineClick, true);
+        win.removeEventListener("click", onPreferencesClick, true);
       }
       hookedWindows.clear();
     });

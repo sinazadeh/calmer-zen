@@ -8,6 +8,13 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [5.10.0] - 2026-12-09
+
+### Added
+
+- An option to open the Zen Settings link in Firefox Settings in a tab,
+  independently of the browser's Settings command.
+
 ## [5.9.1] - 2026-12-09
 
 ### Changed

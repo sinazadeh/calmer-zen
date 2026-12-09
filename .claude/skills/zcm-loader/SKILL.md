@@ -84,6 +84,10 @@ if Context Menu Icons' repository goes away.
   `uc.fixcontext.zensettingsintab` opens Zen's settings window URL in a tab.
   The shared `ZenSettings.open` hook follows the active browser window,
   reuses its settings tab, and is restored after the last window unloads.
+- `uc.fixcontext.zenlinkintab` separately redirects the Zen Settings link
+  inside `about:preferences` to that tab, without changing the Settings
+  command's choice. Its click listener shares the Sine gear hook and unloads
+  with it.
 
 ## fx-autoconfig
 

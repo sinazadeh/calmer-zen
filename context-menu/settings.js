@@ -195,6 +195,12 @@ const OPTIONS = [
     ],
   },
   {
+    pref: "uc.fixcontext.zenlinkintab",
+    available: () => !inZen || (chromeWin && "ZenSettings" in chromeWin),
+    title: "Open the Zen Settings link in a tab",
+    text: "In Firefox Settings, open its Zen Settings link in a tab instead of a window. This does not change the Settings command above.",
+  },
+  {
     pref: "widget.macos.native-context-menus",
     invert: true,
     macOnly: true,
