@@ -62,6 +62,11 @@ const prefs = inZen
 const isMac = inZen
   ? Services.appinfo.OS === "Darwin"
   : /Mac/.test(navigator.platform);
+const hasBrowserPref = (name, type, allowMissing = false) =>
+  !inZen ||
+  Services.prefs.getPrefType(name) === Services.prefs[type] ||
+  (allowMissing &&
+    Services.prefs.getPrefType(name) === Services.prefs.PREF_INVALID);
 
 /* ---------- options ---------- */
 
@@ -181,6 +186,73 @@ const OPTIONS = [
     text: "Hide bookmark and folder icons in the bookmarks toolbar.",
   },
   {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "zen.tabs.show-newtab-vertical",
+    available: () =>
+      hasBrowserPref("zen.tabs.show-newtab-vertical", "PREF_BOOL"),
+    title: "Show the New Tab button",
+    text: "Show the New Tab button in the vertical tab bar.",
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "zen.urlbar.behavior",
+    available: () => hasBrowserPref("zen.urlbar.behavior", "PREF_STRING"),
+    title: "Address bar behavior",
+    text: "Choose when the address bar opens as a floating panel.",
+    choices: [
+      { id: "default", name: "Standard" },
+      { id: "float", name: "Floating" },
+      { id: "floating-on-type", name: "Floating with keyboard" },
+    ],
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "zen.view.compact.enable-at-startup",
+    available: () =>
+      hasBrowserPref("zen.view.compact.enable-at-startup", "PREF_BOOL", true),
+    title: "Start in compact mode",
+    text: "Start Zen in compact mode. Toggling compact mode can also change this preference.",
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "browser.ctrlTab.sortByRecentlyUsed",
+    available: () =>
+      hasBrowserPref("browser.ctrlTab.sortByRecentlyUsed", "PREF_BOOL"),
+    title: "Ctrl+Tab: recently used tabs first",
+    text: "Switch through tabs in recently used order instead of tab-bar order.",
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "accessibility.typeaheadfind",
+    available: () => hasBrowserPref("accessibility.typeaheadfind", "PREF_BOOL"),
+    title: "Find as you type",
+    text: "Start finding text on a page when you begin typing.",
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "browser.menu.showViewImageInfo",
+    available: () =>
+      hasBrowserPref("browser.menu.showViewImageInfo", "PREF_BOOL"),
+    title: "Show View Image Info",
+    text: "Offer View Image Info when right-clicking an image. Also show it in the Menus list if you've hidden it there.",
+  },
+  {
+    section: "browsing-options",
+    browserPref: true,
+    pref: "zen.keyboard.global-shortcuts.enabled",
+    available: () =>
+      (!inZen || ["Darwin", "WINNT"].includes(Services.appinfo.OS)) &&
+      hasBrowserPref("zen.keyboard.global-shortcuts.enabled", "PREF_BOOL"),
+    title: "Global keyboard shortcuts",
+    text: "Enable Zen's global keyboard shortcuts on Windows and macOS.",
+  },
+  {
     section: "browser-behavior-options",
     pref: "zen.library.enabled",
     invert: true,
@@ -249,7 +321,9 @@ const optionValue = (option) => {
     const value = prefs.getString(option.pref, option.choices[0].id);
     return option.choices.some(({ id }) => id === value)
       ? value
-      : option.choices[0].id;
+      : option.browserPref
+        ? null
+        : option.choices[0].id;
   }
   const fallback = option.invert || Z.DEFAULT_ON.includes(option.pref);
   const value = prefs.getBool(option.pref, fallback);
@@ -258,7 +332,11 @@ const optionValue = (option) => {
 
 function pick(option, id) {
   if (option.pref) {
-    prefs.setString(option.pref, id);
+    if (option.browserPref) {
+      setBrowserPref(option, id);
+    } else {
+      prefs.setString(option.pref, id);
+    }
   } else {
     // Off first, so two are never on at once.
     const choices = [...option.choices].sort(
@@ -272,6 +350,21 @@ function pick(option, id) {
   }
   renderOptions();
   renderPreview();
+}
+
+function setBrowserPref(option, value) {
+  const status = document.getElementById("browsing-status");
+  try {
+    if (typeof value === "boolean") {
+      prefs.setBool(option.pref, value);
+    } else {
+      prefs.setString(option.pref, value);
+    }
+    status.textContent = "";
+  } catch (ex) {
+    console.error("[Calmer Context Menu]", ex);
+    status.textContent = `Couldn't change ${option.title}. Check whether the preference is locked.`;
+  }
 }
 
 /* ---------- helpers ---------- */
@@ -1134,7 +1227,7 @@ const sampleIcons = (pack) =>
       : `icons/${pack}/${name}.svg`,
   );
 
-const optionText = (option, inactive) =>
+const optionText = (option, inactive, hint) =>
   h(
     "span",
     { class: "option-text" },
@@ -1143,14 +1236,25 @@ const optionText = (option, inactive) =>
     inactive && option.inactiveText
       ? h("span", { class: "option-hint" }, option.inactiveText)
       : null,
+    hint ? h("span", { class: "option-hint" }, hint) : null,
   );
 
 function renderChoices(option, inactive) {
   const value = optionValue(option);
+  const locked =
+    inZen && option.browserPref && Services.prefs.prefIsLocked(option.pref);
   return h(
     "div",
     { class: `option${inactive ? " inactive" : ""}` },
-    optionText(option, inactive),
+    optionText(
+      option,
+      inactive,
+      locked
+        ? "Locked by your browser configuration."
+        : value === null
+          ? "Current value is not a supported choice."
+          : null,
+    ),
     h(
       "div",
       {
@@ -1166,6 +1270,7 @@ function renderChoices(option, inactive) {
             role: "radio",
             class: choice.id === value ? "selected" : "",
             "aria-checked": String(choice.id === value),
+            disabled: locked,
             onclick: () => pick(option, choice.id),
           },
           option.samples
@@ -1182,6 +1287,7 @@ function renderOptions() {
   for (const section of [
     "options",
     "browser-appearance-options",
+    "browsing-options",
     "browser-behavior-options",
   ]) {
     const options = OPTIONS.filter(
@@ -1198,21 +1304,34 @@ function renderOptions() {
     container.replaceChildren(
       ...options.map((option) => {
         const inactive = option.needs && !option.needs();
+        const locked =
+          inZen &&
+          option.browserPref &&
+          Services.prefs.prefIsLocked(option.pref);
         return option.choices
           ? renderChoices(option, inactive)
           : h(
               "label",
               { class: `option${inactive ? " inactive" : ""}` },
-              optionText(option, inactive),
+              optionText(
+                option,
+                inactive,
+                locked ? "Locked by your browser configuration." : null,
+              ),
               h("input", {
                 type: "checkbox",
                 class: "switch",
                 checked: optionValue(option),
+                disabled: locked,
                 onchange: (e) => {
-                  prefs.setBool(
-                    option.pref,
-                    option.invert ? !e.target.checked : e.target.checked,
-                  );
+                  const value = option.invert
+                    ? !e.target.checked
+                    : e.target.checked;
+                  if (option.browserPref) {
+                    setBrowserPref(option, value);
+                  } else {
+                    prefs.setBool(option.pref, value);
+                  }
                   renderOptions();
                   renderPreview();
                 },
@@ -1234,10 +1353,9 @@ const BACKUP_OPTIONS = OPTIONS.flatMap((option) =>
     : [option.pref],
 ).filter((pref) => pref.startsWith("uc."));
 const BACKUP_CHOICES = Object.fromEntries(
-  OPTIONS.filter((option) => option.choices && option.pref).map((option) => [
-    option.pref,
-    option.choices.map(({ id }) => id),
-  ]),
+  OPTIONS.filter(
+    (option) => option.choices && option.pref?.startsWith("uc."),
+  ).map((option) => [option.pref, option.choices.map(({ id }) => id)]),
 );
 
 function backupStatus(text, { error = false } = {}) {
@@ -1280,9 +1398,9 @@ async function exportBackup() {
       pref,
       prefs.getBool(pref, Z.DEFAULT_ON.includes(pref)),
     ]),
-    ...OPTIONS.filter((option) => option.choices && option.pref).map(
-      (option) => [option.pref, optionValue(option)],
-    ),
+    ...OPTIONS.filter(
+      (option) => option.choices && option.pref?.startsWith("uc."),
+    ).map((option) => [option.pref, optionValue(option)]),
   ]);
   const text = Z.makeBackup(hidden, options, new Date(), folded, orders);
   const name = backupName();
@@ -1510,6 +1628,9 @@ prefs.observe(
     "uc.calmerzen.fixcontext.",
     "widget.macos.native-context-menus",
     "zen.library.enabled",
+    ...OPTIONS.filter((option) => option.browserPref).map(
+      (option) => option.pref,
+    ),
   ],
   (name) => {
     if (name === Z.PREF_HIDDEN) {

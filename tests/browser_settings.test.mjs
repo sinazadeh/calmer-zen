@@ -287,24 +287,31 @@ test("settings cards separate menu and browser controls without losing their pre
   const values = new Map();
   const links = new Map();
   const containers = new Map(
-    ["options", "browser-appearance-options", "browser-behavior-options"].map(
-      (id) => [
-        id,
-        {
-          parentElement: { querySelector: () => ({ id }) },
-          replaceChildren(...children) {
-            this.children = children;
-          },
+    [
+      "options",
+      "browser-appearance-options",
+      "browsing-options",
+      "browser-behavior-options",
+    ].map((id) => [
+      id,
+      {
+        parentElement: { querySelector: () => ({ id }) },
+        replaceChildren(...children) {
+          this.children = children;
         },
-      ],
-    ),
+      },
+    ]),
   );
   const context = {
     Z: { ICON_PACKS: [] },
     inZen: true,
     isMac: false,
+    hasBrowserPref: () => false,
     chromeWin: { ZenSettings: {} },
-    Services: { prefs: { getPrefType: () => 1, PREF_BOOL: 1 } },
+    Services: {
+      appinfo: { OS: "WINNT" },
+      prefs: { getPrefType: () => 1, prefIsLocked: () => false, PREF_BOOL: 1 },
+    },
     document: {
       getElementById: (id) => containers.get(id),
       querySelector: (selector) => {
@@ -318,7 +325,11 @@ test("settings cards separate menu and browser controls without losing their pre
     renderChoices: (option) => ({ title: option.title }),
     renderPreview() {},
     prefs: { setBool: (pref, value) => values.set(pref, value) },
-    h: (tag, props, ...children) => ({ tag, props, children }),
+    h: (tag, props, ...children) => ({
+      tag,
+      props,
+      children: children.filter((child) => child != null && child !== false),
+    }),
   };
   vm.runInNewContext(`${definitions}\n${render}\nrenderOptions();`, context);
   const titles = (id) =>
@@ -352,5 +363,155 @@ test("settings cards separate menu and browser controls without losing their pre
   assert.equal(
     links.get('[data-section="browser-behavior-options"]').hidden,
     true,
+  );
+});
+
+test("browser controls preserve preferences, reflect external changes, and report failed writes", async () => {
+  const page = await readFile(
+    new URL("../context-menu/settings.js", import.meta.url),
+    "utf8",
+  );
+  const definitions = page.slice(
+    page.indexOf("const OPTIONS = ["),
+    page.indexOf("/* ---------- helpers ---------- */"),
+  );
+  const rendering = page.slice(
+    page.indexOf("const optionText ="),
+    page.indexOf("/* ---------- backup ---------- */"),
+  );
+  const backupLists = page.slice(
+    page.indexOf("const BACKUP_OPTIONS ="),
+    page.indexOf("function backupStatus"),
+  );
+  const values = new Map([
+    ["zen.tabs.show-newtab-vertical", true],
+    ["zen.urlbar.behavior", "unrecognized"],
+    ["browser.ctrlTab.sortByRecentlyUsed", false],
+    ["accessibility.typeaheadfind", false],
+    ["browser.menu.showViewImageInfo", false],
+    ["zen.keyboard.global-shortcuts.enabled", true],
+  ]);
+  const original = new Map(values);
+  const locked = new Set(["zen.keyboard.global-shortcuts.enabled"]);
+  const status = { textContent: "" };
+  const errors = [];
+  let failWrites = false;
+  const containers = new Map(
+    [
+      "options",
+      "browser-appearance-options",
+      "browsing-options",
+      "browser-behavior-options",
+    ].map((id) => [
+      id,
+      {
+        parentElement: { querySelector: () => ({ id }) },
+        replaceChildren(...children) {
+          this.children = children;
+        },
+      },
+    ]),
+  );
+  const context = {
+    Z: { ICON_PACKS: [], DEFAULT_ON: [] },
+    inZen: true,
+    isMac: false,
+    chromeWin: {},
+    Services: {
+      appinfo: { OS: "WINNT" },
+      prefs: { prefIsLocked: (pref) => locked.has(pref) },
+    },
+    hasBrowserPref: (name, _type, allowMissing) =>
+      values.has(name) || allowMissing,
+    prefs: {
+      getBool: (name, fallback) => values.get(name) ?? fallback,
+      getString: (name, fallback) => values.get(name) ?? fallback,
+      setBool(name, value) {
+        if (failWrites) throw new Error("write failed");
+        values.set(name, value);
+      },
+      setString(name, value) {
+        if (failWrites) throw new Error("write failed");
+        values.set(name, value);
+      },
+    },
+    document: {
+      getElementById: (id) =>
+        id === "browsing-status" ? status : containers.get(id),
+      querySelector: () => ({}),
+    },
+    console: { error: (...args) => errors.push(args) },
+    renderPreview() {},
+    h: (tag, props, ...children) => ({
+      tag,
+      props,
+      children: children
+        .flat()
+        .filter((child) => child != null && child !== false),
+    }),
+  };
+  vm.runInNewContext(
+    `${definitions}\n${rendering}\n${backupLists}\n` +
+      `OPTIONS.splice(0, OPTIONS.length, ...OPTIONS.filter((option) => option.browserPref));\nrenderOptions();`,
+    context,
+  );
+  const rows = () => containers.get("browsing-options").children;
+  const row = (title) =>
+    rows().find((item) => item.children[0].children[0].children[0] === title);
+  assert.deepEqual(values, original, "rendering must not write preferences");
+  assert.ok(
+    row("Start in compact mode"),
+    "missing startup pref remains available",
+  );
+  const address = row("Address bar behavior");
+  assert.match(
+    address.children[0].children[2].children[0],
+    /not a supported choice/,
+  );
+  assert.equal(
+    address.children[1].children.filter(
+      (button) => button.props["aria-checked"] === "true",
+    ).length,
+    0,
+  );
+  address.children[1].children
+    .find((button) => button.children[0] === "Floating")
+    .props.onclick();
+  assert.equal(values.get("zen.urlbar.behavior"), "float");
+  assert.equal(
+    row("Global keyboard shortcuts").children[1].props.disabled,
+    true,
+  );
+
+  values.set("browser.ctrlTab.sortByRecentlyUsed", true);
+  vm.runInNewContext("renderOptions();", context);
+  assert.equal(
+    row("Ctrl+Tab: recently used tabs first").children[1].props.checked,
+    true,
+  );
+  failWrites = true;
+  row("Ctrl+Tab: recently used tabs first").children[1].props.onchange({
+    target: { checked: false },
+  });
+  assert.equal(values.get("browser.ctrlTab.sortByRecentlyUsed"), true);
+  assert.equal(
+    row("Ctrl+Tab: recently used tabs first").children[1].props.checked,
+    true,
+  );
+  assert.match(status.textContent, /Couldn't change/);
+  assert.equal(errors.length, 1);
+  assert.equal(
+    vm.runInNewContext(
+      'Object.hasOwn(BACKUP_CHOICES, "zen.urlbar.behavior")',
+      context,
+    ),
+    false,
+  );
+  assert.equal(
+    vm.runInNewContext(
+      'BACKUP_OPTIONS.includes("browser.ctrlTab.sortByRecentlyUsed")',
+      context,
+    ),
+    false,
   );
 });

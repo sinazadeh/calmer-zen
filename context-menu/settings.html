@@ -95,6 +95,13 @@
         <button
           class="button subtle"
           type="button"
+          data-section="browsing-heading"
+        >
+          Tabs and browsing
+        </button>
+        <button
+          class="button subtle"
+          type="button"
           data-section="browser-heading"
         >
           Library and Settings
@@ -198,6 +205,19 @@
           </section>
 
           <section class="card">
+            <h2 id="browsing-heading" tabindex="-1">Tabs and browsing</h2>
+            <p class="muted small">
+              These are browser preferences, also used by Zen and Firefox.
+            </p>
+            <div id="browsing-options" class="options"></div>
+            <p
+              id="browsing-status"
+              class="backup-status small"
+              role="alert"
+            ></p>
+          </section>
+
+          <section class="card">
             <h2 id="browser-heading" tabindex="-1">Library and Settings</h2>
             <div id="browser-behavior-options" class="options"></div>
           </section>
@@ -206,8 +226,7 @@
             <h2 id="backup-heading" tabindex="-1">Backup</h2>
             <p class="muted">
               Save hidden, moved and reordered items and mod preferences to a
-              file. Browser preferences, including the Library and macOS menu
-              switches, stay with this profile.
+              file. Browser preferences stay with this profile.
             </p>
             <div class="backup-actions">
               <button id="backup-export" class="button" type="button">

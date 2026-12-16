@@ -8,6 +8,14 @@ published as a GitHub release with its notes below (see
 
 ## [Unreleased]
 
+## [6.2.0] - 2026-12-16
+
+### Added
+
+- Added controls for the New Tab button, address bar behavior, compact mode
+  at startup, Ctrl+Tab order, find-as-you-type, View Image Info and Zen's
+  global shortcuts under **Tabs and browsing**.
+
 ## [6.1.0] - 2026-12-09
 
 ### Added
