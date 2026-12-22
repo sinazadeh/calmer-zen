@@ -115,5 +115,3 @@ Zen Context Menu was created by [KiKaraage](https://github.com/KiKaraage) ([KiKa
 The settings page's format (cards with switches and a live preview, opened from the mod's gear button) follows the one [oom333/zen-tab-groups](https://github.com/oom333/zen-tab-groups) made for Tab Groups.
 
 The **Fluent** and **ZenUI** icon styles, and the ideas for the quick actions, **More options**, hiding unavailable options, gray extension icons and faint separators, come from [Context Menu Icons](https://github.com/Starry-AXQG/Context-Menu-Icons) by [Starry-AXQG](https://github.com/Starry-AXQG), released under the MIT License; its icons and license are in [`context-menu/icons`](context-menu/icons). Thank you!
-
-[shanx/ZenMods](https://github.com/shanx/ZenMods) is another community fork of the mod, if you'd like to compare.
